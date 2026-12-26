@@ -1,7 +1,10 @@
 using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Controls.Chrome;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 
 namespace DubDetective;
 
@@ -12,7 +15,11 @@ public partial class MainWindow
 
     private void WireLicense()
     {
-        // Keep Avalonia's implicit mouse capture on the actual hit target until mouse-up.
+        // The fullscreen title bar appears over the content as a sibling of the window.
+        // Its presses pass through the shared host, bypassing the window's event route.
+        if (this.GetVisualParent() is Interactive host)
+            host.AddHandler(PointerPressedEvent, FullscreenPressed, RoutingStrategies.Tunnel);
+
         LicenseTarget.AddHandler(PointerPressedEvent, LicensePressed, RoutingStrategies.Bubble, handledEventsToo: true);
         LicenseTarget.AddHandler(PointerMovedEvent, LicenseMoved, RoutingStrategies.Bubble, handledEventsToo: true);
         LicenseTarget.AddHandler(PointerReleasedEvent, LicenseReleased, RoutingStrategies.Bubble, handledEventsToo: true);
@@ -28,6 +35,17 @@ public partial class MainWindow
         {
             licensePointer = null;
         };
+    }
+
+    private void FullscreenPressed(object? sender, PointerPressedEventArgs e)
+    {
+        if (WindowState != WindowState.FullScreen || e.Source is not Visual chrome ||
+            WindowDecorationProperties.GetElementRole(chrome) != WindowDecorationsElementRole.DecorationsElement)
+            return;
+
+        LicensePressed(sender, e);
+        // Only transfer an accepted press. The normal move, cancellation and release rules still apply.
+        if (licensePointer == e.Pointer) e.Pointer.Capture(LicenseTarget);
     }
 
     private bool InLicenseArea(PointerPoint point)

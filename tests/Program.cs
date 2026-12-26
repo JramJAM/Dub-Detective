@@ -103,6 +103,7 @@ internal static partial class Program
         await TestPicker(window, profile, target);
         if (!native)
         {
+            await CheckFullscreenInput(window);
             var point = window.LicenseTarget.TranslatePoint(new Point(4, 4), window)!.Value;
             foreach (var flags in new[] { RawInputModifiers.None, RawInputModifiers.Shift })
             {
