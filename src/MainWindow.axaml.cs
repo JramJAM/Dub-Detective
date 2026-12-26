@@ -20,11 +20,13 @@ public partial class MainWindow : Window
     private static App Desktop => (App)Application.Current!;
     private static Geometry IconFor(string key) => (Geometry)Desktop.FindResource(key)!;
 
-    public MainWindow() : this(Program.ProbePath) { }
+    internal Appearance Appearance { get; }
+    public MainWindow() : this(Program.ProbePath, ThemeLibrary.DefaultDirectory) { }
 
-    internal MainWindow(string probePath)
+    internal MainWindow(string probePath, string profile)
     {
         probe = probePath;
+        Appearance = new Appearance(profile);
         updating = true;
         InitializeComponent();
         updating = false;
@@ -66,31 +68,44 @@ public partial class MainWindow : Window
         };
         Closed += (_, _) =>
         {
-            Desktop.AppearanceChanged -= ApplyAppearance;
+            Appearance.Changed -= ApplyAppearance;
+            Appearance.Dispose();
             searchDelay.Stop();
         };
         if (OperatingSystem.IsWindows())
         {
-            Desktop.AppearanceChanged += ApplyAppearance;
             PropertyChanged += (_, e) =>
             {
                 if (e.Property == ActualTransparencyLevelProperty) UpdateBackdrop();
             };
-            ApplyAppearance();
         }
         UpdateFolders();
+        Appearance.Changed += ApplyAppearance;
+        ApplyAppearance();
     }
+
+    private void AppearanceClick(object? sender, RoutedEventArgs e) => Appearance.Toggle();
+    private async void PaletteClick(object? sender, RoutedEventArgs e) => await Appearance.ShowPickerAsync(this);
 
     private void ApplyAppearance()
     {
-        TransparencyLevelHint = Desktop.Contrast ? [WindowTransparencyLevel.None] :
+        AppearanceIcon.Data = IconFor(Appearance.IsDark ? "MoonIcon" : "SunIcon");
+        AppearanceButton.IsEnabled = !Appearance.HighContrast;
+        string label = Appearance.HighContrast ? "High contrast is active" :
+            Appearance.IsDark ? "Dark mode · Switch to light" : "Light mode · Switch to dark";
+        ToolTip.SetTip(AppearanceButton, label);
+        AutomationProperties.SetName(AppearanceButton, label);
+        if (Appearance.Warning is { } warning) Status.Text = warning;
+        Classes.Set("custom", !Appearance.HighContrast && Appearance.Library.Current != null);
+        if (!OperatingSystem.IsWindows()) return;
+        TransparencyLevelHint = !Appearance.UseMica ? [WindowTransparencyLevel.None] :
             [WindowTransparencyLevel.Mica, WindowTransparencyLevel.None];
         UpdateBackdrop();
     }
 
     private void UpdateBackdrop()
     {
-        if (!Desktop.Contrast && ActualTransparencyLevel == WindowTransparencyLevel.Mica)
+        if (Appearance.UseMica && ActualTransparencyLevel == WindowTransparencyLevel.Mica)
             Background = Brushes.Transparent;
         else ClearValue(BackgroundProperty);
     }

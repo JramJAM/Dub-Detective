@@ -197,6 +197,11 @@
         "resolved": "3.119.4",
         "contentHash": "XOpbx/4CReO2wYsq2s6rbvdauc6dntG4Zv499sHGTJ87bwZaFXszFkwql3+FIZMc8kUPeaj3Mx2ezIJmo8a1Kg=="
       },
+      "System.Security.Cryptography.ProtectedData": {
+        "type": "Transitive",
+        "resolved": "10.0.16",
+        "contentHash": "OQ//5KAkMYVd4qboo5sUKfYZW+BDprAgx7wzLNBkNXB1+hmh8u0GIglDwakZ2rEDUHpczbIipqlIfNscAPV2tw=="
+      },
       "Tmds.DBus.Protocol": {
         "type": "Transitive",
         "resolved": "0.94.1",
@@ -206,7 +211,8 @@
         "type": "Project",
         "dependencies": {
           "Avalonia.Desktop": "[12.2.2, )",
-          "Avalonia.Themes.Fluent": "[12.2.2, )"
+          "Avalonia.Themes.Fluent": "[12.2.2, )",
+          "System.Security.Cryptography.ProtectedData": "[10.0.16, )"
         }
       }
     }

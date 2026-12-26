@@ -19,7 +19,8 @@ SYSTEM = "windows" if WINDOWS else "linux"
 EXT = ".exe" if WINDOWS else ""
 RID = "win-x64" if WINDOWS else "linux-x64"
 MANUAL = ("README.md", "LICENSE", "THIRD-PARTY-NOTICES.txt",
-          "docs/screenshots/start.png", "docs/screenshots/results.png")
+          "docs/screenshots/start.png", "docs/screenshots/results.png", "docs/screenshots/themes.png",
+          "docs/screenshots/header.png")
 TAG = "autobuild-2026-11-30-12-45"
 BASE = "https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases/download/" + TAG + "/"
 STEM = "ffmpeg-n8.1.3-1018-g945159fc5b-" + ("win64" if WINDOWS else "linux64") + "-lgpl-8.1"

@@ -17,6 +17,22 @@ JAM Dub Detective checks movies and TV episodes for missing English audio, incon
 
 ## How to Use
 
+### Change the appearance
+
+![The moon and palette beside JAM Dub Detective, with Add folders and Scan library on the right](docs/screenshots/header.png)
+
+The two icons immediately beside **JAM Dub Detective** control the app’s appearance. The **sun** shows light mode and the **moon** shows dark mode. Select the icon to switch to the opposite mode. Your choice carries over to the next launch and leaves your desktop settings alone.
+
+Select the **palette** to open **Color themes**. Choose **System Default** to follow your desktop again. This is the only card until you import a theme. High contrast takes priority when your desktop reports it.
+
+1. Select **Add/remove themes**, then **Add themes…**.
+2. Choose a version 2 JSON theme or collection exported from JAM Theme Builder.
+3. Select **Back** and choose a preview. Colors change immediately, including during a scan. Select **Done** to return.
+
+![Color themes with System Default and four imported examples, with Deep Ocean selected](docs/screenshots/themes.png)
+
+To delete an imported copy, choose **Add/remove themes**, then **Remove** and **Confirm remove**. Your original JSON file stays intact. Removing the active theme restores System Default. Switching with the sun or moon keeps your imported themes available in the palette.
+
 ### Review your results
 
 Choose **Flagged** to see the files that need attention. Use **English audio**, **Subtitles**, **Track labels** or **Read errors** to narrow the list. A file with several problems can appear in several categories. **All files** includes files that passed the checks.
@@ -85,3 +101,4 @@ The manual is also available in `app/README.md`. The app uses the [MIT License w
 | FFprobe is missing | Extract the complete package again, keeping `app` beside the launcher. On Linux, check that the launcher and `app/ffprobe` are executable. |
 | A file could not be read | Select the error for details. Check permissions and try playing the file. Playlists and online streams are unsupported. |
 | Export fails | Choose a writable folder and a filename ending in `.csv`. Close the report in your spreadsheet before replacing it. |
+| A theme will not import | Use a JAM Theme Builder version 2 JSON file up to 2 MiB. The local library holds up to 256 themes within 2 MiB. Existing IDs are skipped. To replace a theme, remove the previous copy first. |

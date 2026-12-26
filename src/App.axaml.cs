@@ -1,4 +1,5 @@
 using Avalonia;
+using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 using Avalonia.Media;
@@ -10,6 +11,8 @@ namespace DubDetective;
 
 public partial class App : Application
 {
+    private ResourceDictionary? palette;
+    private ThemeVariant? preferred;
     internal bool Contrast { get; private set; }
     internal event Action? AppearanceChanged;
 
@@ -40,21 +43,33 @@ public partial class App : Application
     internal void SetContrast(PlatformColorValues colors)
     {
         bool high = colors.ContrastPreference == ColorContrastPreference.High;
-        if (high || Contrast)
+        if (!high && !Contrast) return;
+        if (!Contrast) preferred = RequestedThemeVariant;
+        Contrast = high;
+        bool dark = colors.ThemeVariant == PlatformThemeVariant.Dark;
+        RequestedThemeVariant = high ? dark ? ThemeVariant.Dark : ThemeVariant.Light : preferred;
+        var paper = SystemColor(5, dark ? Brushes.Black : Brushes.White);
+        var ink = SystemColor(8, dark ? Brushes.White : Brushes.Black);
+        foreach (var key in new[] { "Workspace", "Surface", "Inset", "Muted", "Divider", "Issue", "Review",
+                     "Error", "Clear", "SystemControlForegroundBaseHighBrush", "SystemControlHighlightAccentBrush",
+                     "AccentButtonBackground", "AccentButtonForeground" })
         {
-            Contrast = high;
-            bool dark = colors.ThemeVariant == PlatformThemeVariant.Dark;
-            RequestedThemeVariant = high ? dark ? ThemeVariant.Dark : ThemeVariant.Light : ThemeVariant.Default;
-            var paper = SystemColor(5, dark ? Brushes.Black : Brushes.White);
-            var ink = SystemColor(8, dark ? Brushes.White : Brushes.Black);
-            foreach (var key in new[] { "Workspace", "Surface", "Inset", "Muted", "Divider", "Issue", "Review",
-                         "Error", "Clear", "SystemControlForegroundBaseHighBrush", "SystemControlHighlightAccentBrush",
-                         "AccentButtonBackground", "AccentButtonForeground" })
-            {
-                if (!high) Resources.Remove(key);
-                else Resources[key] = key is "Workspace" or "Surface" or "Inset" or "AccentButtonForeground" ? paper : ink;
-            }
+            if (!high) Resources.Remove(key);
+            else Resources[key] = key is "Workspace" or "Surface" or "Inset" or "AccentButtonForeground" ? paper : ink;
         }
         AppearanceChanged?.Invoke();
+    }
+
+    internal void SetAppearance(ThemeVariant choice)
+    {
+        if (Contrast) preferred = choice;
+        else RequestedThemeVariant = choice;
+    }
+
+    internal void SetPalette(ResourceDictionary? next)
+    {
+        if (palette != null) Resources.MergedDictionaries.Remove(palette);
+        palette = next;
+        if (palette != null) Resources.MergedDictionaries.Add(palette);
     }
 }

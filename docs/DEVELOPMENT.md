@@ -24,7 +24,11 @@ xvfb-run -a python3 -I -B scripts/build.py test --native
 
 The default test uses Avalonia with Skia and a headless display. It exercises pointer routing for the hidden license. The native test uses the desktop backend and opens the same license dialog directly. Both run the real main window with a disposable library. The test generator creates tiny, silent videos with stream metadata, external subtitles and one damaged file. The tests compare media checksums before and after scanning. The sample must be generated only inside the temporary directory.
 
-For manual images, add `--capture build/screens` to a test command with a fresh output folder. The test uses a dark appearance and synthetic filenames. Review the pixels, filenames and PNG metadata before copying the two images to `docs/screenshots/`. The application stores no user profile. Do not put real library paths, reports, media or unreviewed screenshots into source control.
+For manual images, add `--capture build/screens` to a test command with a fresh output folder. The test uses an isolated appearance profile, synthetic theme exports and synthetic media. Review the pixels, filenames and PNG metadata before copying start.png, results.png, header.png and themes.png to `docs/screenshots/`. Keep real library paths, settings, reports, media and unreviewed screenshots out of source control.
+
+## Appearance
+
+The app starts in System Default and keeps only validated display data and a selection in `JAM Dub Detective/appearance.dat`. Windows uses Local Application Data and current-user DPAPI. Linux uses XDG_CONFIG_HOME or the user’s .config folder with owner-only file permissions. The file contains no media or source paths. Theme imports support JAM Theme Builder schema 2 with five swatches and 40 color roles. Built-in modes keep the live Fluent accent. A custom theme uses an opaque surface and a removable resource dictionary. Contrast themes take priority. Tests inject a temporary folder and simulate contrast and accent changes inside the app.
 
 ## Build
 

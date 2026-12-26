@@ -12,7 +12,7 @@ using Avalonia.VisualTree;
 
 namespace DubDetective.Tests;
 
-internal static class Program
+internal static partial class Program
 {
     [STAThread]
     private static int Main(string[] args)
@@ -33,6 +33,8 @@ internal static class Program
                 var root = Path.Combine(scratch.FullName, "Sample Library");
                 string? target = args is [_, _, "--capture", var output, ..] ? output : null;
                 if (target != null) Directory.CreateDirectory(target);
+                ThemeLibraryTests.Run(scratch.FullName);
+                Console.WriteLine("PASS theme imports, local privacy, persistence and recovery");
                 AnalysisTests.Run();
                 Console.WriteLine("PASS language, audio, label and episode rules");
                 await ScannerTests.Run();
@@ -79,12 +81,15 @@ internal static class Program
             .ToDictionary(p => p, p => Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(p))));
         var initial = Digests();
         Application.Current!.RequestedThemeVariant = ThemeVariant.Dark;
-        var window = new MainWindow(probe) { ShowActivated = false, ShowInTaskbar = false,
+        var profile = Path.Combine(Path.GetDirectoryName(root)!, "test-profile");
+        var window = new MainWindow(probe, profile) { ShowActivated = false, ShowInTaskbar = false,
             Width = 1216, Height = 764 };
         window.Show();
         await Settle();
         Check(window.Welcome.IsVisible && !window.ScanButton.IsEnabled, "Initial view");
         Capture("start");
+        CheckHeader(window);
+        await TestPicker(window, profile, target);
         if (!native)
         {
             var point = window.LicenseTarget.TranslatePoint(new Point(4, 4), window)!.Value;
@@ -105,7 +110,14 @@ internal static class Program
 
         window.AddFolders([root, root]);
         Check(window.FolderList.Children.Count == 1 && window.ScanButton.IsEnabled, "Folder selection");
-        await window.ScanAsync();
+        var scan = window.ScanAsync();
+        Check(window.ProgressPanel.IsVisible && window.PaletteButton.IsEnabled, "Appearance available during scan");
+        window.Appearance.Select("day");
+        window.UpdateLayout();
+        Check(window.ActualThemeVariant == ThemeVariant.Light && window.ProgressPanel.IsVisible &&
+            Ink(window.Meter.Foreground) == Ink(window.ScanButton.Presenter!.Background), "Scan appearance");
+        window.Appearance.Select("night");
+        await scan;
         await Settle();
         Check(window.Report.IsVisible && window.ResultList.ItemCount == 8, $"Flagged items: {window.Status.Text}");
         var filters = window.Filters.Items.Cast<Filter>().ToArray();
@@ -117,6 +129,10 @@ internal static class Program
         window.ResultList.SelectedItem = chosen;
         await Settle();
         Check(window.FileHeading.Text == chosen.Name && window.Findings.Children.Count == 2, "Show findings");
+        await TestResults(window, target);
+        Check(ReferenceEquals(window.ResultList.SelectedItem, chosen), "Keep current selection across themes");
+        window.Appearance.Select("dark");
+        await Settle();
         Capture("results");
         string report = Path.Combine(Path.GetDirectoryName(root)!, "export.csv");
         ReportWriter.Save(report, rows, false);
@@ -138,15 +154,22 @@ internal static class Program
             "Missing and contradictory labels are review items");
         window.Width = 850;
         window.Height = 550;
-        Application.Current.RequestedThemeVariant = ThemeVariant.Light;
+        Click(window.AppearanceButton);
         if (!native) window.SetRenderScaling(1.25);
         await Settle();
+        CheckHeader(window);
         Check(window.ActualThemeVariant == ThemeVariant.Light && window.SearchBox.Bounds.Width > 70 &&
             window.DetailsScroll.Viewport.Width > 200 && window.ScanButton.Bounds.Width >= 120, "Compact layout");
         Check(initial.Count == Digests().Count && Digests().All(pair => initial[pair.Key] == pair.Value), "Media changed");
+        window.Appearance.Select("night");
         window.Close();
 
-        var missing = new MainWindow(Path.Combine(root, "no-reader"));
+        var missing = new MainWindow(Path.Combine(root, "no-reader"), profile);
+        Check(missing.Appearance.Library.Selected == "night" && missing.Appearance.IsDark &&
+            !missing.Appearance.UseMica, "Restore custom theme on restart");
+        missing.Appearance.Remove("night");
+        Check(missing.Appearance.Library.Selected == "system" && Application.Current.RequestedThemeVariant == ThemeVariant.Default,
+            "Removing selected theme restores desktop");
         missing.AddFolders([root]);
         await missing.ScanAsync();
         Check(missing.Status.Text!.Contains("missing"), "Missing reader notification");

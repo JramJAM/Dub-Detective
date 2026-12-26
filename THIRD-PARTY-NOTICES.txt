@@ -14,7 +14,7 @@ Contents
 3. MicroCom.Runtime
 4. Tmds.DBus.Protocol
 5. SkiaSharp and HarfBuzzSharp, including native libraries
-6. .NET runtime
+6. .NET runtime and System.Security.Cryptography.ProtectedData
 7. FFprobe
 
 
@@ -3257,11 +3257,12 @@ mozzconf.h is distributed under the MPL 1.1/GPL 2.0/LGPL 2.1 tri-license.
 ################################################################################
 
 
-6. .NET runtime
+6. .NET runtime and System.Security.Cryptography.ProtectedData
 =============================================================
 
 Microsoft.NETCore.App.Runtime.win-x64 10.0.16
 Microsoft.NETCore.App.Runtime.linux-x64 10.0.16
+System.Security.Cryptography.ProtectedData 10.0.16
 
 © Microsoft Corporation. All rights reserved.
 https://github.com/dotnet/runtime

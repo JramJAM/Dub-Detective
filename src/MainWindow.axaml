@@ -6,6 +6,7 @@
   <Window.Styles>
     <Style Selector="Button.flat">
       <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="Foreground" Value="{DynamicResource SystemControlForegroundBaseHighBrush}"/>
       <Setter Property="BorderThickness" Value="0"/>
       <Setter Property="Padding" Value="8"/>
     </Style>
@@ -25,6 +26,21 @@
       <Setter Property="Background" Value="{DynamicResource Inset}"/>
       <Setter Property="BorderBrush" Value="{DynamicResource SystemControlHighlightAccentBrush}"/>
       <Setter Property="BorderThickness" Value="3,0,0,0"/>
+    </Style>
+    <Style Selector="Window.custom ListBoxItem">
+      <Setter Property="Foreground" Value="{DynamicResource SystemControlForegroundBaseHighBrush}"/>
+    </Style>
+    <Style Selector="Window.custom ListBoxItem:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource Inset}"/>
+      <Setter Property="Foreground" Value="{DynamicResource SystemControlForegroundBaseHighBrush}"/>
+    </Style>
+    <Style Selector="Window.custom ListBoxItem:selected /template/ ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource SelectedRow}"/>
+      <Setter Property="Foreground" Value="{DynamicResource SelectedText}"/>
+    </Style>
+    <Style Selector="Window.custom ProgressBar">
+      <Setter Property="Foreground" Value="{DynamicResource SystemControlHighlightAccentBrush}"/>
+      <Setter Property="Background" Value="{DynamicResource Inset}"/>
     </Style>
     <Style Selector="TextBlock.name">
       <Setter Property="FontWeight" Value="SemiBold"/>
@@ -53,8 +69,19 @@
     <Grid RowDefinitions="Auto,*,Auto">
       <Grid Margin="22,16,22,15" ColumnDefinitions="Auto,*,Auto,Auto">
         <Image Source="/Detective.png" Width="40" Height="40"/>
-        <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="JAM Dub Detective" FontSize="22"
-                   FontWeight="SemiBold" Margin="12,0" TextTrimming="CharacterEllipsis"/>
+        <Grid Grid.Column="1" ColumnDefinitions="*,Auto,Auto" Margin="12,0" HorizontalAlignment="Left">
+          <TextBlock x:Name="AppName" VerticalAlignment="Center" Text="JAM Dub Detective" FontSize="22"
+                     FontWeight="SemiBold" Margin="0,0,12,0" TextTrimming="CharacterEllipsis"/>
+          <Button x:Name="AppearanceButton" Grid.Column="1" Classes="flat" Click="AppearanceClick"
+                  VerticalAlignment="Center" AutomationProperties.Name="Switch light or dark mode">
+            <PathIcon x:Name="AppearanceIcon" Data="{StaticResource MoonIcon}" Width="20" Height="20"/>
+          </Button>
+          <Button x:Name="PaletteButton" Grid.Column="2" Classes="flat" Click="PaletteClick"
+                  VerticalAlignment="Center" ToolTip.Tip="Color themes and System Default"
+                  AutomationProperties.Name="Color themes">
+            <PathIcon Data="{StaticResource PaletteIcon}" Width="20" Height="20"/>
+          </Button>
+        </Grid>
         <Button x:Name="AddButton" Grid.Column="2" Click="Pick" ToolTip.Tip="Choose library folders (Ctrl+O)">
           <StackPanel Orientation="Horizontal" Spacing="9">
             <PathIcon Data="{StaticResource Add}" Width="14" Height="14"/><TextBlock Text="Add folders"/>

@@ -16,9 +16,11 @@ internal static class Program
         try
         {
             builder.SetupWithoutStarting();
-            var window = new MainWindow();
+            var isolated = Path.Combine(Path.GetTempPath(), $"dub-install-{Guid.NewGuid():N}");
+            var window = new MainWindow(ProbePath, isolated);
             using var license = typeof(App).Assembly.GetManifestResourceStream("DubDetective.License");
-            bool loaded = window.Icon != null && !window.ScanButton.IsEnabled && license is { Length: > 0 };
+            bool loaded = window.Icon != null && !window.ScanButton.IsEnabled && license is { Length: > 0 }
+                && window.AppearanceIcon.Data != null && window.PaletteButton.Content != null;
             window.Close();
             using var process = Process.Start(new ProcessStartInfo(ProbePath, "-version")
                 { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true });
