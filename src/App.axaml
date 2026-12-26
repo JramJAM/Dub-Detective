@@ -1,0 +1,88 @@
+<Application xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="DubDetective.App" Name="JAM Dub Detective" RequestedThemeVariant="Default">
+  <Application.Styles>
+    <FluentTheme />
+    <Style Selector="Window">
+      <Setter Property="FontSize" Value="14" />
+      <Setter Property="Background" Value="{DynamicResource Workspace}" />
+      <Setter Property="Foreground" Value="{DynamicResource SystemControlForegroundBaseHighBrush}" />
+    </Style>
+    <Style Selector="Button">
+      <Setter Property="CornerRadius" Value="7" />
+      <Setter Property="Padding" Value="14,8" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="PathIcon">
+      <Setter Property="Width" Value="17" />
+      <Setter Property="Height" Value="17" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="TextBlock.secondary">
+      <Setter Property="Foreground" Value="{DynamicResource Muted}" />
+      <Setter Property="FontSize" Value="13" />
+      <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+    </Style>
+    <Style Selector="TextBlock.section">
+      <Setter Property="Foreground" Value="{DynamicResource Muted}" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="LetterSpacing" Value="1" />
+    </Style>
+    <Style Selector="TextBlock.h2">
+      <Setter Property="FontSize" Value="19" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="Border.panel">
+      <Setter Property="CornerRadius" Value="12" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Divider}" />
+      <Setter Property="Background" Value="{DynamicResource Surface}" />
+    </Style>
+  </Application.Styles>
+  <Application.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary>
+          <ResourceDictionary.ThemeDictionaries>
+            <ResourceDictionary x:Key="Light">
+              <SolidColorBrush x:Key="Workspace">#F3F5F7</SolidColorBrush>
+              <SolidColorBrush x:Key="Surface">#FFFFFF</SolidColorBrush>
+              <SolidColorBrush x:Key="Inset">#F4F6F8</SolidColorBrush>
+              <SolidColorBrush x:Key="Muted">#526072</SolidColorBrush>
+              <SolidColorBrush x:Key="Divider">#200D1620</SolidColorBrush>
+              <SolidColorBrush x:Key="Issue">#AB4116</SolidColorBrush>
+              <SolidColorBrush x:Key="Review">#765215</SolidColorBrush>
+              <SolidColorBrush x:Key="Error">#B12040</SolidColorBrush>
+              <SolidColorBrush x:Key="Clear">#047563</SolidColorBrush>
+            </ResourceDictionary>
+            <ResourceDictionary x:Key="Dark">
+              <SolidColorBrush x:Key="Workspace">#191C21</SolidColorBrush>
+              <SolidColorBrush x:Key="Surface">#23272D</SolidColorBrush>
+              <SolidColorBrush x:Key="Inset">#2D323A</SolidColorBrush>
+              <SolidColorBrush x:Key="Muted">#B3BFCC</SolidColorBrush>
+              <SolidColorBrush x:Key="Divider">#22EAF2FF</SolidColorBrush>
+              <SolidColorBrush x:Key="Issue">#FFAA80</SolidColorBrush>
+              <SolidColorBrush x:Key="Review">#F3D07E</SolidColorBrush>
+              <SolidColorBrush x:Key="Error">#FF96AA</SolidColorBrush>
+              <SolidColorBrush x:Key="Clear">#64DFCA</SolidColorBrush>
+            </ResourceDictionary>
+          </ResourceDictionary.ThemeDictionaries>
+        </ResourceDictionary>
+      </ResourceDictionary.MergedDictionaries>
+      <StreamGeometry x:Key="Folder">M1 5 Q1 3 3 3 H9 L11 5 H21 Q23 5 23 7 V19 Q23 21 21 21 H3 Q1 21 1 19 Z M3 5 V9 H21 V7 H10 L8 5 Z M3 11 V19 H21 V11 Z</StreamGeometry>
+      <StreamGeometry x:Key="Add">M11 2H13V11H22V13H13V22H11V13H2V11H11Z</StreamGeometry>
+      <StreamGeometry x:Key="Scan">M2 9V4Q2 2 4 2H9V4H4V9Z M15 2H20Q22 2 22 4V9H20V4H15Z M2 15H4V20H9V22H4Q2 22 2 20Z M15 20H20V15H22V20Q22 22 20 22H15Z M1 11H23V13H1Z</StreamGeometry>
+      <StreamGeometry x:Key="Audio">M1 9H3V15H1Z M6 5H8V19H6Z M11 1H13V23H11Z M16 6H18V18H16Z M21 9H23V15H21Z</StreamGeometry>
+      <StreamGeometry x:Key="Subtitles">M3 3H21Q23 3 23 5V19Q23 21 21 21H3Q1 21 1 19V5Q1 3 3 3Z M3 5V19H21V5Z M5 11H9V13H5Z M11 11H19V13H11Z M5 15H14V17H5Z M16 15H19V17H16Z</StreamGeometry>
+      <StreamGeometry x:Key="Labels">M2 2H13L23 12L12 23L2 13Z M4 4V12L12 20L20 12L12 4Z M8 6A2 2 0 1 1 8 10A2 2 0 1 1 8 6Z</StreamGeometry>
+      <StreamGeometry x:Key="Export">M11 1H13V13L18 8L19.5 9.5L12 17L4.5 9.5L6 8L11 13Z M2 15H4V20H20V15H22V20Q22 22 20 22H4Q2 22 2 20Z</StreamGeometry>
+      <StreamGeometry x:Key="Copy">M3 2H16V4H5V16H3Z M8 7H21V22H8Z M10 9V20H19V9Z</StreamGeometry>
+      <StreamGeometry x:Key="Close">M4 5.5L5.5 4L12 10.5L18.5 4L20 5.5L13.5 12L20 18.5L18.5 20L12 13.5L5.5 20L4 18.5L10.5 12Z</StreamGeometry>
+      <StreamGeometry x:Key="List">M2 4H5V7H2Z M8 4H22V7H8Z M2 11H5V14H2Z M8 11H22V14H8Z M2 18H5V21H2Z M8 18H22V21H8Z</StreamGeometry>
+      <StreamGeometry x:Key="Alert">M12 1A11 11 0 1 1 12 23A11 11 0 1 1 12 1Z M12 3A9 9 0 1 0 12 21A9 9 0 1 0 12 3Z M11 6H13V14H11Z M11 16H13V18H11Z</StreamGeometry>
+      <StreamGeometry x:Key="Check">M1 12L3 10L9 16L21 4L23 6L9 20Z</StreamGeometry>
+      <StreamGeometry x:Key="Shield">M12 1L22 5V11Q21 19 12 23Q3 19 2 11V5Z M12 3L4 6.5V11Q5 18 12 20.8Q19 18 20 11V6.5Z M6.5 12L8 10.5L11 13.5L16 8.5L17.5 10L11 16.5Z</StreamGeometry>
+    </ResourceDictionary>
+  </Application.Resources>
+</Application>

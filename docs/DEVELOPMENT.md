@@ -1,0 +1,43 @@
+# Development
+
+## Toolchain
+
+Use Git, an x64 .NET 10 SDK and Python 3.12 or later with the standard library. Run from a clean clone on each target operating system. Windows and Linux share the application and tests. The build uses the host SDK and keeps intermediate output separate under `build/`. NuGet restores the Avalonia dependencies. The first run also downloads a pinned FFmpeg-Builds archive and the build downloads the GPL text. The helper checks SHA-256 before using either download. Tools are cached under `build/deps/`.
+
+Windows uses PowerShell with Python and the SDK on PATH. Linux uses a desktop with X11 or XWayland. A typical Ubuntu setup needs the .NET and Python prerequisites plus Fontconfig, fonts, ICU, libX11, libXext, libXi, libXrandr, libXcursor, libXrender, libSM, libICE and xdg-utils. For a virtual X server install Xvfb and xauth. For WSL 2, run the Linux commands inside the distribution with its own SDK.
+
+## Test
+
+On Windows, run these commands.
+
+```powershell
+python -I -B scripts/build.py test
+python -I -B scripts/build.py test --native
+```
+
+On Linux, run the following. Omit the Xvfb wrapper when using your own X display.
+
+```sh
+python3 -I -B scripts/build.py test
+xvfb-run -a python3 -I -B scripts/build.py test --native
+```
+
+The default test uses Avalonia with Skia and a headless display. It exercises pointer routing for the hidden license. The native test uses the desktop backend and opens the same license dialog directly. Both run the real main window with a disposable library. The test generator creates tiny, silent videos with stream metadata, external subtitles and one damaged file. The tests compare media checksums before and after scanning. The sample must be generated only inside the temporary directory.
+
+For manual images, add `--capture build/screens` to a test command with a fresh output folder. The test uses a dark appearance and synthetic filenames. Review the pixels, filenames and PNG metadata before copying the two images to `docs/screenshots/`. The application stores no user profile. Do not put real library paths, reports, media or unreviewed screenshots into source control.
+
+## Build
+
+On Windows, run `python -I -B scripts/build.py build`. On Linux, run `python3 -I -B scripts/build.py build` or `xvfb-run -a python3 -I -B scripts/build.py build`. The helper verifies an isolated extraction and the installed folder. Choosing a new output root such as `--out build/next` preserves a previous distribution. The helper refuses to overwrite an existing destination.
+
+Each runnable folder contains the self-contained launcher and lowercase `app/` with FFprobe, the manual, screenshots and license notices. The ZIP and tar.gz archives live in `dist/packages/`. FFmpeg is used only to generate test fixtures. The reader is always resolved relative to the launcher. For direct SDK debugging, put a copy of the packaged `app/` beside the development executable. Running the portable launcher with `--check-install` initializes the native UI, checks the embedded license and runs the bundled reader's version command. It returns zero on success.
+
+## How the scan works
+
+- `Scanner.cs` discovers videos, avoids nested reparse points and matches nearby subtitles by the longest video stem. It processes at most two media files concurrently.
+- `Probe.cs` runs FFprobe with a local file protocol allowlist and a restricted set of demuxers. It limits each read to 45 seconds, 4 Mi characters of JSON and 64 Ki characters of diagnostic text. File and folder errors are kept separate from language findings.
+- `Analysis.cs` normalizes tags, checks titles and track dispositions, then compares distinct episode numbers within a folder, series and season. Missing languages from a majority are issues. Unclear tracks and differing flag combinations require review. Repeated episode numbers do not vote.
+- `Report.cs` filters results and writes quoted UTF-8 CSV. The report is created on request and can include absolute paths. The application has no catalog database or network service.
+- `MainWindow.axaml` and its partial class handle the desktop workflow. The top-left eight logical pixels of the client area accept Shift plus a left click for the license.
+
+The project embeds the license from the repository root. Third-party notices identify the versions used, including the separate FFprobe executable. Review and update notices and dependency digests together when changing versions.
