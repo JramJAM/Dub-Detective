@@ -6,6 +6,7 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform;
+using Avalonia.Platform.Storage;
 using Avalonia.Styling;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
@@ -19,9 +20,8 @@ internal static partial class Program
     {
         if (args.Length < 2) throw new ArgumentException("Supply paths to ffmpeg and ffprobe.");
         bool native = args.Contains("--native");
-        var builder = AppBuilder.Configure<App>();
-        if (native) builder.UsePlatformDetect();
-        else builder.UseSkia().UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false });
+        var builder = native ? DubDetective.Program.DesktopBuilder() :
+            AppBuilder.Configure<App>().UseSkia().UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false });
         builder.SetupWithoutStarting();
         int exit = 1;
         using var stop = new CancellationTokenSource(TimeSpan.FromMinutes(3));
@@ -86,6 +86,17 @@ internal static partial class Program
             Width = 1216, Height = 764 };
         window.Show();
         await Settle();
+        var selectedFolder = root;
+        if (native)
+        {
+            Console.WriteLine($"Desktop backend: {window.PlatformImpl?.GetType().Assembly.GetName().Name}");
+            var storage = window.StorageProvider;
+            Check(storage.CanPickFolder && storage.CanOpen && storage.CanSave, "Folder, theme and report pickers");
+            using var folder = await storage.TryGetFolderFromPathAsync(root);
+            selectedFolder = folder?.TryGetLocalPath() ?? throw new IOException("No local folder path");
+            Check(Path.TrimEndingDirectorySeparator(selectedFolder) == root, "Local folder path with spaces");
+            Check(window.Clipboard != null, "Desktop clipboard service");
+        }
         Check(window.Welcome.IsVisible && !window.ScanButton.IsEnabled, "Initial view");
         Capture("start");
         CheckHeader(window);
@@ -108,7 +119,7 @@ internal static partial class Program
             license.Terms.Text.Contains("Copyright 2026 JramJAM"), "Embedded MIT + Commons Clause");
         license.Close();
 
-        window.AddFolders([root, root]);
+        window.AddFolders([selectedFolder, root]);
         Check(window.FolderList.Children.Count == 1 && window.ScanButton.IsEnabled, "Folder selection");
         var scan = window.ScanAsync();
         Check(window.ProgressPanel.IsVisible && window.PaletteButton.IsEnabled, "Appearance available during scan");

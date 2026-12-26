@@ -4,7 +4,7 @@
 
 Use Git, an x64 .NET 10 SDK and Python 3.12 or later with the standard library. Run from a clean clone on each target operating system. Windows and Linux share the application and tests. The build uses the host SDK and keeps intermediate output separate under `build/`. NuGet restores the Avalonia dependencies. The first run also downloads a pinned FFmpeg-Builds archive and the build downloads the GPL text. The helper checks SHA-256 before using either download. Tools are cached under `build/deps/`.
 
-Windows uses PowerShell with Python and the SDK on PATH. Linux uses a desktop with X11 or XWayland. A typical Ubuntu setup needs the .NET and Python prerequisites plus Fontconfig, fonts, ICU, libX11, libXext, libXi, libXrandr, libXcursor, libXrender, libSM, libICE and xdg-utils. For a virtual X server install Xvfb and xauth. For WSL 2, run the Linux commands inside the distribution with its own SDK.
+Windows uses PowerShell with Python and the SDK on PATH. A typical Ubuntu setup needs the .NET and Python prerequisites plus Fontconfig, fonts, ICU, xdg-utils and the libraries for the chosen display. For native Wayland use libwayland-client, libxkbcommon, EGL and a compositor supporting wl_compositor v4 and xdg_wm_base v3 or newer. For X11 or XWayland use libX11, libXext, libXi, libXrandr, libXcursor, libXrender, libSM and libICE. For a virtual X server install Xvfb and xauth. For WSL 2, run the Linux commands inside the distribution with its own SDK.
 
 ## Test
 
@@ -15,11 +15,17 @@ python -I -B scripts/build.py test
 python -I -B scripts/build.py test --native
 ```
 
-On Linux, run the following. Omit the Xvfb wrapper when using your own X display.
+On Linux, run the following. The desktop test shares the launcher's Wayland probe and X11 fallback. It prints the actual backend. A Wayland session alone does not prove a native connection. Some WSLg versions offer only xdg_wm_base v1, so keep XWayland available there.
 
 ```sh
 python3 -I -B scripts/build.py test
-xvfb-run -a python3 -I -B scripts/build.py test --native
+python3 -I -B scripts/build.py test --native
+
+# Require native Wayland on a compatible compositor. Expect Avalonia.Wayland.
+env -u DISPLAY python3 -I -B scripts/build.py test --native
+
+# Check X11 fallback independently. Expect Avalonia.X11.
+env -u WAYLAND_SOCKET WAYLAND_DISPLAY=dub-no-such-display xvfb-run -a python3 -I -B scripts/build.py test --native
 ```
 
 The default test uses Avalonia with Skia and a headless display. It exercises pointer routing for the hidden license. The native test uses the desktop backend and opens the same license dialog directly. Both run the real main window with a disposable library. The test generator creates tiny, silent videos with stream metadata, external subtitles and one damaged file. The tests compare media checksums before and after scanning. The sample must be generated only inside the temporary directory.

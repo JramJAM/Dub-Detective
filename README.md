@@ -75,7 +75,8 @@ Keep separate subtitles beside the video and use its base filename. For `Harbor.
 
 ## System Requirements
 
-- 64-bit Windows 10 or 11, or a 64-bit x86 Linux desktop with X11 or XWayland, system fonts, Fontconfig, ICU and standard desktop libraries. Linux uses `xdg-open` to open a folder.
+- 64-bit Windows 10 or 11, or a 64-bit x86 Linux desktop with Wayland or X11. On Linux the app tries Wayland first. If the desktop lacks the required Wayland features, the app uses XWayland or X11 when available.
+- Linux needs system fonts, Fontconfig, ICU and standard desktop libraries. It uses `xdg-open` to open a folder.
 - Read access to your chosen folders. A large library takes more time and memory, especially on a mounted drive.
 - The portable folder includes the .NET runtime and FFprobe. Scanning works offline.
 

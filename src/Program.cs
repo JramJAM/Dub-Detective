@@ -8,10 +8,13 @@ internal static class Program
     internal static string ProbePath => Path.Combine(AppContext.BaseDirectory, "app",
         OperatingSystem.IsWindows() ? "ffprobe.exe" : "ffprobe");
 
+    internal static AppBuilder DesktopBuilder() =>
+        AppBuilder.Configure<App>().UsePlatformDetect().UseWaylandWithFallback();
+
     [STAThread]
     public static int Main(string[] args)
     {
-        var builder = AppBuilder.Configure<App>().UsePlatformDetect();
+        var builder = DesktopBuilder();
         if (args is not ["--check-install"]) return builder.StartWithClassicDesktopLifetime(args);
         try
         {

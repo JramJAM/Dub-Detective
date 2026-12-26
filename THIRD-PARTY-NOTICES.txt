@@ -9,7 +9,7 @@ features or platforms outside these builds.
 
 Contents
 
-1. Avalonia and its third-party notices
+1. Avalonia, NWayland and third-party notices
 2. ANGLE for Windows
 3. MicroCom.Runtime
 4. Tmds.DBus.Protocol
@@ -31,6 +31,7 @@ Avalonia.Native
 Avalonia.Remote.Protocol
 Avalonia.Skia
 Avalonia.Win32
+Avalonia.Wayland
 Avalonia.X11
 
 Copyright 2013-2026 © The AvaloniaUI Project
@@ -38,10 +39,17 @@ Copyright 2013-2026 © The AvaloniaUI Project
 Source and notices
 https://github.com/AvaloniaUI/Avalonia/tree/544998eebf83ef4682b3201b40118a5554f9a69d
 
+NWayland 0.11.0
+https://github.com/kekekeks/NWayland/tree/2c37c6f84c45e2e0428221b24ff486187e8ae873
+
 The MIT License (MIT)
 
+Avalonia
 Copyright (c) AvaloniaUI OÜ
 All Rights Reserved
+
+NWayland
+Copyright (c) 2014 Steven Kirk
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
