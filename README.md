@@ -2,7 +2,7 @@
 
 ## Overview
 
-JAM Dub Detective checks movies and TV episodes for missing English audio, inconsistent subtitles and questionable track labels. It scans folders on your computer, including their subfolders. You can inspect a single file or export a list of findings.
+JAM Dub Detective checks movies and TV episodes for missing English audio, inconsistent subtitles and questionable track labels. It scans folders on your computer, including their subfolders. After a scan, you can inspect individual files or export a list of findings.
 
 **Scanning is read-only.** The app reads track information and nearby subtitle filenames. It does not listen to dialogue, read subtitle text, change your videos or upload a library list. A track labeled English could still contain another language. Play the track to confirm it.
 
@@ -35,7 +35,7 @@ To delete an imported copy, choose **Add/remove themes**, then **Remove** and **
 
 ### Review your results
 
-The filters above the table show how many files match each category. Choose **Flagged** to see the files that need attention. Use **English audio**, **Subtitles**, **Track labels** or **Read errors** to narrow the list. A file with several problems can appear in several categories. **All files** includes files that passed the checks.
+The filters above the table show how many files match each category. Choose **Flagged** to see the files that need attention. Use **English audio**, **Subtitles**, **Track labels** or **Read errors** to narrow the list. A file with several problems can appear in several categories. Choose **Clear** to see only files that passed the checks or **All files** to see the whole list.
 
 In the example below, the selected episode has Japanese main audio and English director commentary. It also lacks subtitles that appear on four other episodes.
 
@@ -66,13 +66,15 @@ A number such as **#2** is the stream number reported by the file reader. **Exte
 
 ### Understand the checks
 
-**English audio** looks for a regular track labeled English. English commentary or audio description alone does not count. The app uses language tags, track titles and flags. An unknown main language leads to a review instead of a definite claim that English is missing.
+**English audio** looks for a regular track labeled English. English commentary or audio description alone does not count. If the main language is unclear, the app asks you to review it. It also flags multiple default audio tracks and commentary or audio description set as the default.
 
 **Subtitles** compares episodes with the same series name, season and folder. Use names such as `Glass Harbor S01E03 - Lantern Bay.mkv` or `Glass Harbor 1x03.mkv`. Failed reads and duplicate episode numbers do not set the pattern. The app looks for gaps in subtitle availability or language and differences in default, forced and hearing-impaired flags. A forced track usually covers selected lines or signs. A default track is one a player may select automatically.
 
+Even for a single movie, the app flags multiple default subtitle tracks and embedded tracks whose titles say “forced” when the forced flag is off.
+
 Keep separate subtitles beside the video and use its base filename. For `Harbor.mkv`, examples include `Harbor.en.srt`, `Harbor.en-US.forced.ass` and `Harbor.fr.sdh.vtt`. A matching `.idx` and `.sub` pair counts once. The app infers these labels from filenames. It cannot check timing, translation quality or subtitles burned into the picture.
 
-**Track labels** flags missing or unclear languages and disagreements such as a Spanish tag with an English title. The app also checks for multiple default tracks and forced subtitle titles without the matching flag.
+**Track labels** flags missing or unclear languages and disagreements such as a Spanish tag with an English title.
 
 | Shortcut | Action |
 | --- | --- |
@@ -95,10 +97,12 @@ Common video formats include MKV, MP4, M4V, AVI, MOV, WebM, WMV, MPEG, TS, M2TS 
 
 ## Installation
 
-Use the portable build for your operating system. If you received the folder already extracted, open it directly. Keep the launcher and the lowercase `app` folder together.
+Open the [latest JAM Dub Detective release](https://github.com/JramJAM/Dub-Detective/releases/latest). Under **Assets**, download the **JAM Dub Detective** archive for your operating system. Skip the source code archives.
 
-- **Windows** — Extract the entire Windows ZIP, open **JAM Dub Detective**, then double-click **JAM Dub Detective.exe**.
-- **Linux** — Extract the Linux `.tar.gz` archive with permissions preserved. Open the extracted folder and run **JAM Dub Detective**. From a terminal in that folder, run `./"JAM Dub Detective"`.
+- **Windows** — Choose the **Windows** `.zip` file. Right-click it, choose **Extract All**, open the **JAM Dub Detective** folder and double-click **JAM Dub Detective.exe**.
+- **Linux** — Choose the **Linux** `.tar.gz` file. Extract it with permissions preserved. Open the extracted folder and run **JAM Dub Detective**. From a terminal in that folder, run `./"JAM Dub Detective"`.
+
+Keep the launcher and the lowercase `app` folder together. To update, export any results you want to keep, close the app and extract the new download into a fresh folder. Your appearance settings are stored separately. Keep the old folder until you have checked that the new copy opens.
 
 The manual is also available in `app/README.md`. The app uses the [MIT License with Commons Clause v1.0](LICENSE). Third-party components retain [their own licenses](THIRD-PARTY-NOTICES.txt).
 
