@@ -8,6 +8,8 @@ public static class AnalysisTests
         => new($"Series.S01E{number:00}.mkv", [Audio(), .. subtitles]);
     private static IReadOnlyList<Finding> Inspect(params Track[] tracks)
         => Analysis.Analyze([new("Film.mkv", tracks)])[0].Findings;
+    private static ResultRow Row(params Track[] tracks)
+        => new(Analysis.Analyze([new(Path.Combine("Library", "Films", "Film.mkv"), tracks)])[0]);
 
     private static void Check(bool success, string message)
     {
@@ -38,7 +40,19 @@ public static class AnalysisTests
             var findings = Inspect(Audio("ja"), alternate);
             Check(findings.Single().Severity == Severity.Issue && findings[0].Evidence.Contains("commentary"),
                 "alternate English audio alone should not count");
+            Check(Row(alternate, Audio("ja")).MainAudio == "Japanese +1" && Row(alternate).MainAudio == "None",
+                "special audio cannot represent the main language");
         }
+        Check(Row(Audio(), Audio("ja"), Sub() with { Default = true },
+            Sub("fr") with { ExternalPath = "Film.fr.srt", Forced = true, HearingImpaired = true },
+            Sub("fr") with { Forced = true }) is
+            { Folder: "Films", MainAudio: "English +1", Subtitles: "English +2",
+              SubFlags: "Default · External · Forced · Hearing impaired" }, "result columns include all subtitle flags");
+        Check(Row(Audio("und", "English"), Sub("und") with { ExternalPath = "Film.srt" }) is
+            { MainAudio: "Unknown", Subtitles: "Unknown", SubFlags: "External" }, "uncertain labels are present");
+        Check(Row(Audio("en", "Japanese"), Sub("fr", "English")) is
+            { MainAudio: "English?", Subtitles: "French?" }, "conflicting labels remain uncertain");
+        Check(Row() is { MainAudio: "None", Subtitles: "None", SubFlags: "—" }, "absent tracks");
         var unknown = Inspect(Audio("jpn"), Audio("und", "English Stereo"));
         Check(unknown.Count == 2 && unknown.All(f => f.Severity == Severity.Review) &&
             unknown.Any(f => f.Category == Category.Labels && f.Evidence.Contains("English")), "ambiguous main audio");
@@ -67,6 +81,7 @@ public static class AnalysisTests
         Check(results[2].Findings.Single() is { Category: Category.Subtitles, Severity: Severity.Issue } &&
             results[2].Findings[0].Evidence.Contains("2 of 3"), "missing episode subtitles");
         Check(results[3].Findings.Single() is { Category: Category.ReadError, Severity: Severity.Error }, "failed read isolated");
+        Check(new ResultRow(results[3]) is { MainAudio: "—", Subtitles: "—", SubFlags: "—" }, "unavailable tracks");
         var languages = Analysis.Analyze([Episode(1, Sub()), Episode(2, Sub()), Episode(3, Sub("de"))]);
         Check(languages[2].Findings.Single().Title.Contains("English"), "missing common language");
         foreach (var sub in new[] { Sub("und"), Sub("ja", "English") })

@@ -51,11 +51,11 @@ public partial class App : Application
         var paper = SystemColor(5, dark ? Brushes.Black : Brushes.White);
         var ink = SystemColor(8, dark ? Brushes.White : Brushes.Black);
         foreach (var key in new[] { "Workspace", "Surface", "Inset", "Muted", "Divider", "Issue", "Review",
-                     "Error", "Clear", "SystemControlForegroundBaseHighBrush", "SystemControlHighlightAccentBrush",
+                     "Error", "Clear", "DetailAccent", "SelectedRow", "SystemControlForegroundBaseHighBrush", "SystemControlHighlightAccentBrush",
                      "AccentButtonBackground", "AccentButtonForeground" })
         {
             if (!high) Resources.Remove(key);
-            else Resources[key] = key is "Workspace" or "Surface" or "Inset" or "AccentButtonForeground" ? paper : ink;
+            else Resources[key] = key is "Workspace" or "Surface" or "Inset" or "SelectedRow" or "AccentButtonForeground" ? paper : ink;
         }
         AppearanceChanged?.Invoke();
     }

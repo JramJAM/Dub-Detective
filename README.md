@@ -13,15 +13,15 @@ JAM Dub Detective checks movies and TV episodes for missing English audio, incon
 3. Choose **Scan library**. The app counts videos first, then shows how many it has checked.
 4. Select a result to see why it was flagged. If nothing was flagged, the app shows all files.
 
-![The dark start screen with Add folders and the three kinds of checks](docs/screenshots/start.png)
+![The compact toolbar and the three checks on the start screen](docs/screenshots/start.png)
 
 ## How to Use
 
 ### Change the appearance
 
-![The moon and palette beside JAM Dub Detective, with Add folders and Scan library on the right](docs/screenshots/header.png)
+![The toolbar with the folder menu, Add folders, Export CSV, Scan library and the appearance controls](docs/screenshots/header.png)
 
-The two icons immediately beside **JAM Dub Detective** control the app’s appearance. The **sun** shows light mode and the **moon** shows dark mode. Select the icon to switch to the opposite mode. Your choice carries over to the next launch and leaves your desktop settings alone.
+**System Default** follows your desktop’s light or dark appearance and system accent. The two icons at the right end of the toolbar let you override that choice. The **sun** shows light mode and the **moon** shows dark mode. Select the icon to switch to the opposite mode. Your choice carries over to the next launch and leaves your desktop settings alone.
 
 Select the **palette** to open **Color themes**. Choose **System Default** to follow your desktop again. This is the only card until you import a theme. High contrast takes priority when your desktop reports it.
 
@@ -35,7 +35,7 @@ To delete an imported copy, choose **Add/remove themes**, then **Remove** and **
 
 ### Review your results
 
-Choose **Flagged** to see the files that need attention. Use **English audio**, **Subtitles**, **Track labels** or **Read errors** to narrow the list. A file with several problems can appear in several categories. **All files** includes files that passed the checks.
+The filters above the table show how many files match each category. Choose **Flagged** to see the files that need attention. Use **English audio**, **Subtitles**, **Track labels** or **Read errors** to narrow the list. A file with several problems can appear in several categories. **All files** includes files that passed the checks.
 
 In the example below, the selected episode has Japanese main audio and English director commentary. It also lacks subtitles that appear on four other episodes.
 
@@ -48,13 +48,21 @@ In the example below, the selected episode has Japanese main audio and English d
 | **Error** | The app could not inspect a file or folder. It may be unavailable, damaged or unsupported. |
 | **Clear** | The checks found no problems in the available metadata. |
 
-The list shows each file’s most serious status. The details pane shows every finding and the available track information. A number such as **#2** is the stream number reported by the file reader. **External** marks a separate subtitle file.
+The table shows each file’s most serious status and its first finding. Select **File name** or **Status** to sort the table. Select the same heading again to reverse the order. The selected file stays selected.
+
+- **Main audio** shows the first regular audio track. Commentary and audio description do not count as main audio. **Subtitles** shows the first subtitle language. A **+1** beside a language means there is one more track of that type, which may be commentary. A **+1** beside a finding means there is one more finding.
+- **Unknown** means a track is present but its language is unclear. A question mark after a language means the title and language tag disagree. **None** means no corresponding track was found. A dash on a read error means the information is unavailable.
+- **Sub flags** combines the labels from all subtitle tracks. Hover over a shortened value to see the full text.
+
+Select a row to see every finding on the lower left and the available tracks on the lower right. Use the arrows beside the filename to move between results. Drag the horizontal divider to resize the details pane, or press **D** to hide or restore it. The pane button beside the status menu does the same thing.
+
+A number such as **#2** is the stream number reported by the file reader. **External** marks a separate subtitle file.
 
 - Search by filename, folder, finding, language, track title, codec or flag. The status menu filters the current list by the file’s overall status.
 - **Show in folder** opens the containing folder. Windows also selects the file when available. The adjacent copy button puts its full path on the clipboard.
 - **Export CSV** saves the visible files for a spreadsheet. Each finding gets a row, including the full path, evidence and track details. A clear file gets one row. Check the report for private filenames before sharing it.
 - **Cancel scan** during reading keeps completed results. A partial scan can miss differences between episodes. Scan again for a full comparison.
-- The **×** beside a folder removes it from the next scan. After changing the folder list, choose **Scan library** again to update the results. Closing the app clears the folder list and results. Export first if you want to keep a report.
+- Open the folder menu beside **Add folders** and choose **×** next to a folder to remove it from the next scan. After changing the folder list, choose **Scan library** again to update the results. Closing the app clears the folder list and results. Export first if you want to keep a report.
 
 ### Understand the checks
 
@@ -72,6 +80,9 @@ Keep separate subtitles beside the video and use its base filename. For `Harbor.
 | Ctrl+Enter | Start or cancel a scan |
 | Ctrl+F | Search results |
 | Ctrl+E | Export visible results |
+| Up / Down in the table | Select the previous or next result |
+| D | Hide or show file details |
+| Up / Down on the divider | Resize the details pane |
 
 ## System Requirements
 

@@ -83,7 +83,7 @@ internal static partial class Program
         Application.Current!.RequestedThemeVariant = ThemeVariant.Dark;
         var profile = Path.Combine(Path.GetDirectoryName(root)!, "test-profile");
         var window = new MainWindow(probe, profile) { ShowActivated = false, ShowInTaskbar = false,
-            Width = 1216, Height = 764 };
+            Width = 1280, Height = 800 };
         window.Show();
         await Settle();
         var selectedFolder = root;
@@ -146,6 +146,8 @@ internal static partial class Program
         window.Appearance.Select("dark");
         await Settle();
         Capture("results");
+        await CheckPowerView(window, chosen, native, target);
+
         string report = Path.Combine(Path.GetDirectoryName(root)!, "export.csv");
         ReportWriter.Save(report, rows, false);
         Check(File.ReadAllText(report).Contains("English Director Commentary"), "Track labels exported");
@@ -171,7 +173,7 @@ internal static partial class Program
         await Settle();
         CheckHeader(window);
         Check(window.ActualThemeVariant == ThemeVariant.Light && window.SearchBox.Bounds.Width > 70 &&
-            window.DetailsScroll.Viewport.Width > 200 && window.ScanButton.Bounds.Width >= 120, "Compact layout");
+            window.DetailsScroll.Viewport.Width > 200 && window.ScanButton.Bounds.Width >= 96, "Compact layout");
         Check(initial.Count == Digests().Count && Digests().All(pair => initial[pair.Key] == pair.Value), "Media changed");
         window.Appearance.Select("night");
         window.Close();

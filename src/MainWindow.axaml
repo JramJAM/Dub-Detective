@@ -1,34 +1,65 @@
 <Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:local="using:DubDetective" xmlns:chrome="using:Avalonia.Controls.Chrome"
         x:Class="DubDetective.MainWindow" Title="JAM Dub Detective" Icon="/Detective.png"
-        Width="1216" Height="764" MinWidth="840" MinHeight="530" WindowStartupLocation="CenterScreen"
-        DragDrop.AllowDrop="True">
+        Width="1280" Height="800" MinWidth="840" MinHeight="530" WindowStartupLocation="CenterScreen"
+        DragDrop.AllowDrop="True" FontSize="13">
+  <Window.Resources>
+    <StreamGeometry x:Key="Pane">M1 3H23V21H1Z M3 5V13H21V5Z M3 15V19H21V15Z</StreamGeometry>
+    <StreamGeometry x:Key="Keys">M1 4H23V20H1Z M3 6V18H21V6Z M5 8H7V10H5Z M9 8H11V10H9Z M13 8H15V10H13Z M17 8H19V10H17Z M5 11H7V13H5Z M9 11H11V13H9Z M13 11H15V13H13Z M17 11H19V13H17Z M8 14H16V16H8Z</StreamGeometry>
+  </Window.Resources>
   <Window.Styles>
+    <Style Selector="Button">
+      <Setter Property="CornerRadius" Value="3"/>
+      <Setter Property="Padding" Value="10,3"/>
+      <Setter Property="MinHeight" Value="28"/>
+      <Setter Property="FontSize" Value="13"/>
+    </Style>
     <Style Selector="Button.flat">
       <Setter Property="Background" Value="Transparent"/>
       <Setter Property="Foreground" Value="{DynamicResource SystemControlForegroundBaseHighBrush}"/>
       <Setter Property="BorderThickness" Value="0"/>
-      <Setter Property="Padding" Value="8"/>
+      <Setter Property="Padding" Value="6,3"/>
+      <Setter Property="MinWidth" Value="28"/>
+    </Style>
+    <Style Selector="PathIcon">
+      <Setter Property="Width" Value="15"/>
+      <Setter Property="Height" Value="15"/>
     </Style>
     <Style Selector="ListBox">
       <Setter Property="Background" Value="Transparent"/>
       <Setter Property="Padding" Value="0"/>
+      <Setter Property="BorderThickness" Value="0"/>
+      <Setter Property="FontSize" Value="13"/>
     </Style>
     <Style Selector="ListBoxItem">
       <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
-      <Setter Property="Padding" Value="11,9"/>
-      <Setter Property="Margin" Value="0,1"/>
-      <Setter Property="CornerRadius" Value="7"/>
+      <Setter Property="VerticalContentAlignment" Value="Center"/>
+      <Setter Property="Padding" Value="0"/>
+      <Setter Property="Margin" Value="0"/>
+      <Setter Property="MinHeight" Value="26"/>
+      <Setter Property="CornerRadius" Value="0"/>
       <Setter Property="BorderThickness" Value="3,0,0,0"/>
       <Setter Property="BorderBrush" Value="Transparent"/>
     </Style>
-    <Style Selector="ListBoxItem:selected /template/ ContentPresenter">
-      <Setter Property="Background" Value="{DynamicResource Inset}"/>
-      <Setter Property="BorderBrush" Value="{DynamicResource SystemControlHighlightAccentBrush}"/>
-      <Setter Property="BorderThickness" Value="3,0,0,0"/>
+    <Style Selector="ListBox#ResultList ListBoxItem">
+      <Setter Property="FontSize" Value="{Binding $parent[ListBox].FontSize}"/>
     </Style>
-    <Style Selector="Window.custom ListBoxItem">
+    <Style Selector="ListBox#ResultList ListBoxItem:nth-child(even)">
+      <Setter Property="Background" Value="{DynamicResource Surface}"/>
+    </Style>
+    <Style Selector="ListBox#Filters ListBoxItem">
+      <Setter Property="Padding" Value="6,3"/>
+      <Setter Property="Margin" Value="1,0"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="CornerRadius" Value="3"/>
+    </Style>
+    <Style Selector="ListBox#ResultList ListBoxItem:selected local|ResultGrid TextBlock.filename">
+      <Setter Property="FontWeight" Value="SemiBold"/>
+    </Style>
+    <Style Selector="ListBoxItem:selected /template/ ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource SelectedRow}"/>
       <Setter Property="Foreground" Value="{DynamicResource SystemControlForegroundBaseHighBrush}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource SystemControlHighlightAccentBrush}"/>
     </Style>
     <Style Selector="Window.custom ListBoxItem:pointerover /template/ ContentPresenter">
       <Setter Property="Background" Value="{DynamicResource Inset}"/>
@@ -42,208 +73,272 @@
       <Setter Property="Foreground" Value="{DynamicResource SystemControlHighlightAccentBrush}"/>
       <Setter Property="Background" Value="{DynamicResource Inset}"/>
     </Style>
-    <Style Selector="TextBlock.name">
-      <Setter Property="FontWeight" Value="SemiBold"/>
-      <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+    <Style Selector="TextBlock.secondary">
+      <Setter Property="FontSize" Value="12"/>
+    </Style>
+    <Style Selector="TextBlock.section">
+      <Setter Property="LetterSpacing" Value="0.6"/>
+      <Setter Property="Foreground" Value="{DynamicResource DetailAccent}"/>
+    </Style>
+    <Style Selector="TextBlock.accentText">
+      <Setter Property="Foreground" Value="{DynamicResource DetailAccent}"/>
     </Style>
     <Style Selector="TextBlock.issue"><Setter Property="Foreground" Value="{DynamicResource Issue}"/></Style>
     <Style Selector="TextBlock.review"><Setter Property="Foreground" Value="{DynamicResource Review}"/></Style>
     <Style Selector="TextBlock.clear"><Setter Property="Foreground" Value="{DynamicResource Clear}"/></Style>
     <Style Selector="TextBlock.error"><Setter Property="Foreground" Value="{DynamicResource Error}"/></Style>
-    <Style Selector="Border.feature">
-      <Setter Property="Padding" Value="20"/>
-      <Setter Property="Margin" Value="6"/>
+    <Style Selector="local|ResultGrid TextBlock">
+      <Setter Property="VerticalAlignment" Value="Center"/>
+      <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+      <Setter Property="Margin" Value="0,0,6,0"/>
     </Style>
-    <Style Selector="Border.feature PathIcon">
-      <Setter Property="Height" Value="24"/>
-      <Setter Property="Width" Value="24"/>
-      <Setter Property="HorizontalAlignment" Value="Left"/>
-      <Setter Property="Foreground" Value="{DynamicResource Clear}"/>
+    <Style Selector="local|ResultGrid.header Button">
+      <Setter Property="HorizontalAlignment" Value="Stretch"/>
+      <Setter Property="HorizontalContentAlignment" Value="Left"/>
+      <Setter Property="Padding" Value="0"/>
+      <Setter Property="FontSize" Value="12"/>
     </Style>
-    <Style Selector="Border.feature TextBlock.secondary">
-      <Setter Property="TextWrapping" Value="Wrap"/>
-      <Setter Property="TextTrimming" Value="None"/>
+    <Style Selector="TextBlock.tech">
+      <Setter Property="FontSize" Value="12"/>
+      <Setter Property="FontFamily" Value="Consolas,DejaVu Sans Mono,monospace"/>
     </Style>
   </Window.Styles>
   <Panel>
     <Grid RowDefinitions="Auto,*,Auto">
-      <Grid Margin="22,16,22,15" ColumnDefinitions="Auto,*,Auto,Auto">
-        <Image Source="/Detective.png" Width="40" Height="40"/>
-        <Grid Grid.Column="1" ColumnDefinitions="*,Auto,Auto" Margin="12,0" HorizontalAlignment="Left">
-          <TextBlock x:Name="AppName" VerticalAlignment="Center" Text="JAM Dub Detective" FontSize="22"
-                     FontWeight="SemiBold" Margin="0,0,12,0" TextTrimming="CharacterEllipsis"/>
-          <Button x:Name="AppearanceButton" Grid.Column="1" Classes="flat" Click="AppearanceClick"
-                  VerticalAlignment="Center" AutomationProperties.Name="Switch light or dark mode">
-            <PathIcon x:Name="AppearanceIcon" Data="{StaticResource MoonIcon}" Width="20" Height="20"/>
+      <Border Background="{DynamicResource Surface}" Padding="10,6" BorderBrush="{DynamicResource Divider}" BorderThickness="0,0,0,1">
+        <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="6">
+          <Image Source="/Detective.png" Width="24" Height="24"/>
+          <TextBlock x:Name="AppName" Grid.Column="1" VerticalAlignment="Center" Text="JAM Dub Detective"
+                     FontSize="15" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" HorizontalAlignment="Left"/>
+          <Button x:Name="FolderButton" Grid.Column="2" Classes="flat" IsVisible="False" ToolTip.Tip="Manage library folders">
+            <Button.Flyout>
+              <Flyout Placement="BottomEdgeAlignedRight">
+                <StackPanel Width="310" Spacing="8">
+                  <TextBlock Classes="section" Text="LIBRARY FOLDERS"/>
+                  <ScrollViewer MaxHeight="245" HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel x:Name="FolderList"/>
+                  </ScrollViewer>
+                  <TextBlock Classes="secondary" Text="Removing a folder affects the next scan only."/>
+                </StackPanel>
+              </Flyout>
+            </Button.Flyout>
+            <StackPanel Orientation="Horizontal" Spacing="7">
+              <PathIcon Data="{StaticResource Folder}"/>
+              <TextBlock x:Name="FolderLabel" MaxWidth="150" TextTrimming="CharacterEllipsis"/>
+              <PathIcon Data="M0 0L5 5L10 0L9 0L5 3.8L1 0Z" Width="10" Height="6"/>
+            </StackPanel>
           </Button>
-          <Button x:Name="PaletteButton" Grid.Column="2" Classes="flat" Click="PaletteClick"
-                  VerticalAlignment="Center" ToolTip.Tip="Color themes and System Default"
-                  AutomationProperties.Name="Color themes">
-            <PathIcon Data="{StaticResource PaletteIcon}" Width="20" Height="20"/>
+          <Button x:Name="AddButton" Grid.Column="3" Click="Pick" ToolTip.Tip="Choose library folders (Ctrl+O)">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <PathIcon Data="{StaticResource Add}" Width="13" Height="13"/><TextBlock Text="Add folders"/>
+            </StackPanel>
           </Button>
+          <Button x:Name="ExportButton" Grid.Column="4" Click="Export" IsEnabled="False"
+                  ToolTip.Tip="Export visible results with full paths (Ctrl+E)">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <PathIcon Data="{StaticResource Export}"/><TextBlock Text="Export CSV"/>
+            </StackPanel>
+          </Button>
+          <Button x:Name="ScanButton" Grid.Column="5" Click="ScanClick" IsEnabled="False"
+                  ToolTip.Tip="Start or stop scanning (Ctrl+Enter)">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <PathIcon x:Name="ScanIcon" Data="{StaticResource Scan}"/>
+              <TextBlock x:Name="ScanLabel" FontWeight="SemiBold" Text="Scan library"/>
+            </StackPanel>
+          </Button>
+          <StackPanel Grid.Column="6" Orientation="Horizontal" Spacing="2">
+            <Border Width="1" Background="{DynamicResource Divider}" Margin="5,4"/>
+            <Button x:Name="AppearanceButton" Classes="flat" Click="AppearanceClick"
+                    AutomationProperties.Name="Switch light or dark mode">
+              <PathIcon x:Name="AppearanceIcon" Data="{StaticResource MoonIcon}"/>
+            </Button>
+            <Button x:Name="PaletteButton" Classes="flat" Click="PaletteClick"
+                    ToolTip.Tip="Color themes and System Default" AutomationProperties.Name="Color themes">
+              <PathIcon Data="{StaticResource PaletteIcon}"/>
+            </Button>
+          </StackPanel>
         </Grid>
-        <Button x:Name="AddButton" Grid.Column="2" Click="Pick" ToolTip.Tip="Choose library folders (Ctrl+O)">
-          <StackPanel Orientation="Horizontal" Spacing="9">
-            <PathIcon Data="{StaticResource Add}" Width="14" Height="14"/><TextBlock Text="Add folders"/>
-          </StackPanel>
-        </Button>
-        <Button x:Name="ScanButton" Grid.Column="3" Classes="accent" Margin="10,0,0,0" MinWidth="138"
-                Click="ScanClick" IsEnabled="False" ToolTip.Tip="Start or stop scanning (Ctrl+Enter)">
-          <StackPanel Orientation="Horizontal" Spacing="9">
-            <PathIcon x:Name="ScanIcon" Data="{StaticResource Scan}"/>
-            <TextBlock x:Name="ScanLabel" FontWeight="SemiBold" Text="Scan library"/>
-          </StackPanel>
-        </Button>
-      </Grid>
-      <Grid Grid.Row="1" Margin="16,0" ColumnDefinitions="Auto,*">
-        <Border Classes="panel" x:Name="Sidebar" Width="218" Margin="0,0,12,0" IsVisible="False">
-          <ScrollViewer HorizontalScrollBarVisibility="Disabled">
-            <StackPanel Margin="10,18,10,12">
-              <TextBlock Text="LIBRARY FOLDERS" Classes="section" Margin="9,0,0,8"/>
-              <ScrollViewer MaxHeight="151">
-                <StackPanel x:Name="FolderList"/>
-              </ScrollViewer>
-              <StackPanel x:Name="FilterArea" IsVisible="False">
-                <Border Height="1" Background="{DynamicResource Divider}" Margin="7,16,7,18"/>
-                <TextBlock Text="SHOW" Classes="section" Margin="9,0,0,7"/>
-                <ListBox x:Name="Filters" SelectionChanged="ChangeFilter" AutomationProperties.Name="Finding category">
-                  <ListBox.ItemTemplate>
-                    <DataTemplate x:DataType="local:Filter">
-                      <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
-                        <PathIcon Data="{Binding Icon}"/>
-                        <TextBlock Grid.Column="1" Text="{Binding Name}" VerticalAlignment="Center"
-                                   TextTrimming="CharacterEllipsis"/>
-                        <TextBlock Grid.Column="2" Text="{Binding Count}" VerticalAlignment="Center" Classes="secondary"/>
-                      </Grid>
-                    </DataTemplate>
-                  </ListBox.ItemTemplate>
-                </ListBox>
-                <TextBlock Classes="secondary" TextWrapping="Wrap" Margin="9,14,9,0"
-                           Text="A file can appear in more than one category."/>
-              </StackPanel>
-            </StackPanel>
-          </ScrollViewer>
-        </Border>
-        <ScrollViewer Grid.Column="1" x:Name="Welcome" HorizontalScrollBarVisibility="Disabled">
-          <StackPanel Margin="12,22" MaxWidth="865" VerticalAlignment="Center">
-            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="21">
-              <Canvas x:Name="WaveLeft" Width="150" Height="80"/>
-              <Image Source="/Detective.png" Width="80" Height="80"/>
-              <Canvas x:Name="WaveRight" Width="150" Height="80"/>
-            </StackPanel>
-            <TextBlock x:Name="WelcomeTitle" Text="Check your media library" FontWeight="SemiBold"
-                       FontSize="29" HorizontalAlignment="Center" Margin="0,18,0,7" TextAlignment="Center" TextWrapping="Wrap"/>
-            <TextBlock x:Name="WelcomeMessage" Classes="secondary" FontSize="15" TextAlignment="Center"
-                       TextWrapping="Wrap" Text="Drop folders here or choose Add folders. Subfolders are included."/>
-            <Grid ColumnDefinitions="*,*,*" Margin="0,27,0,0">
-              <Border Classes="panel feature">
-                <StackPanel Spacing="9">
-                  <PathIcon Data="{StaticResource Audio}"/>
-                  <TextBlock Classes="name" FontSize="16" Text="English audio"/>
-                  <TextBlock Classes="secondary" Text="Find missing English tracks and episodes with English only in the commentary."/>
-                </StackPanel>
-              </Border>
-              <Border Grid.Column="1" Classes="panel feature">
-                <StackPanel Spacing="9">
-                  <PathIcon Data="{StaticResource Subtitles}"/>
-                  <TextBlock Classes="name" FontSize="16" Text="Subtitles"/>
-                  <TextBlock Classes="secondary" Text="Compare subtitle languages, external files and track flags across episodes."/>
-                </StackPanel>
-              </Border>
-              <Border Grid.Column="2" Classes="panel feature">
-                <StackPanel Spacing="9">
-                  <PathIcon Data="{StaticResource Labels}"/>
-                  <TextBlock Classes="name" FontSize="16" Text="Track labels"/>
-                  <TextBlock Classes="secondary" Text="Spot missing language tags and track titles that disagree with their labels."/>
-                </StackPanel>
-              </Border>
-            </Grid>
-          </StackPanel>
-        </ScrollViewer>
-        <Border Grid.Column="1" x:Name="ProgressPanel" Classes="panel" IsVisible="False">
-          <StackPanel Margin="34" MaxWidth="530" VerticalAlignment="Center" Spacing="14">
-            <TextBlock x:Name="Stage" Classes="h2" TextAlignment="Center"/>
-            <ProgressBar x:Name="Meter" Height="6" ShowProgressText="False"/>
-            <TextBlock x:Name="CurrentFile" Classes="secondary" TextAlignment="Center"/>
-            <TextBlock Classes="secondary" TextAlignment="Center" TextWrapping="Wrap"
-                       Text="Cancel to keep the files already checked."/>
-          </StackPanel>
-        </Border>
-        <Grid Grid.Column="1" x:Name="Report" ColumnDefinitions="1.32*,12,*" IsVisible="False">
-          <Border Classes="panel" Padding="8,16,8,8">
-            <Grid RowDefinitions="Auto,Auto,*">
-              <Grid ColumnDefinitions="*,Auto" Margin="8,0,8,12">
-                <TextBlock Classes="h2" Text="Results" VerticalAlignment="Center"/>
-                <Button x:Name="ExportButton" Grid.Column="1" Click="Export" Padding="12,6"
-                        ToolTip.Tip="Export visible results with full paths (Ctrl+E)">
-                  <StackPanel Orientation="Horizontal" Spacing="8">
-                    <PathIcon Data="{StaticResource Export}" Width="15" Height="15"/><TextBlock Text="Export CSV"/>
-                  </StackPanel>
-                </Button>
-              </Grid>
-              <Grid Grid.Row="1" ColumnDefinitions="*,Auto" Margin="8,0,8,9" ColumnSpacing="8">
-                <TextBox x:Name="SearchBox" PlaceholderText="Search results" TextChanged="SearchChanged"
-                         AutomationProperties.Name="Search results" ToolTip.Tip="Search paths, findings or track details (Ctrl+F)"/>
-                <ComboBox Grid.Column="1" x:Name="StatusFilter" SelectedIndex="0" SelectionChanged="ChangeFilter"
-                          AutomationProperties.Name="Status" MinWidth="108">
-                  <ComboBoxItem Content="All statuses"/>
-                  <ComboBoxItem Content="Issue"/>
-                  <ComboBoxItem Content="Review"/>
-                  <ComboBoxItem Content="Error"/>
-                  <ComboBoxItem Content="Clear"/>
-                </ComboBox>
-              </Grid>
-              <ListBox Grid.Row="2" x:Name="ResultList" SelectionChanged="SelectResult"
-                       AutomationProperties.Name="Scanned media" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
-                <ListBox.ItemTemplate>
-                  <DataTemplate x:DataType="local:ResultRow">
-                    <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" RowSpacing="5" ColumnSpacing="8">
-                      <TextBlock Classes="name" Text="{Binding Name}" ToolTip.Tip="{Binding FullPath}"/>
-                      <TextBlock Grid.Column="1" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center"
-                                 Classes.issue="{Binding IsIssue}" Classes.review="{Binding IsReview}"
-                                 Classes.clear="{Binding IsClear}" Classes.error="{Binding IsError}" Text="{Binding Status}"/>
-                      <TextBlock Grid.Row="1" Grid.ColumnSpan="2" Classes="secondary" Text="{Binding Summary}"/>
-                    </Grid>
-                  </DataTemplate>
-                </ListBox.ItemTemplate>
-              </ListBox>
-              <StackPanel Grid.Row="2" x:Name="NoMatches" VerticalAlignment="Center" Spacing="10" IsVisible="False">
-                <TextBlock TextAlignment="Center" Text="No matching results"/>
-                <Button Content="Reset filters" Click="ResetFilters" HorizontalAlignment="Center"/>
-              </StackPanel>
+      </Border>
+      <ScrollViewer Grid.Row="1" x:Name="Welcome" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="20" MaxWidth="600" VerticalAlignment="Center" Spacing="10">
+          <TextBlock x:Name="WelcomeTitle" FontWeight="SemiBold" FontSize="19" TextAlignment="Center"/>
+          <TextBlock x:Name="WelcomeMessage" TextAlignment="Center" TextWrapping="Wrap"/>
+          <Border Background="{DynamicResource Surface}" CornerRadius="4" Padding="16,12" Margin="0,8">
+            <Grid ColumnDefinitions="Auto,Auto,*" ColumnSpacing="10" RowDefinitions="Auto,Auto,Auto" RowSpacing="12">
+              <PathIcon Data="{StaticResource Audio}"/>
+              <TextBlock Grid.Column="1" FontWeight="SemiBold" Text="English audio"/>
+              <TextBlock Grid.Column="2" TextWrapping="Wrap" Text="Find missing English tracks and commentary-only matches."/>
+              <PathIcon Grid.Row="1" Data="{StaticResource Subtitles}"/>
+              <TextBlock Grid.Row="1" Grid.Column="1" FontWeight="SemiBold" Text="Subtitles"/>
+              <TextBlock Grid.Row="1" Grid.Column="2" TextWrapping="Wrap" Text="Compare languages, external subtitles and flags across episodes."/>
+              <PathIcon Grid.Row="2" Data="{StaticResource Labels}"/>
+              <TextBlock Grid.Row="2" Grid.Column="1" FontWeight="SemiBold" Text="Track labels"/>
+              <TextBlock Grid.Row="2" Grid.Column="2" TextWrapping="Wrap" Text="Spot unclear language tags and conflicting track titles."/>
             </Grid>
           </Border>
-          <Border Grid.Column="2" Classes="panel">
-            <ScrollViewer x:Name="DetailsScroll" HorizontalScrollBarVisibility="Disabled">
-              <StackPanel x:Name="Details" Margin="18" Spacing="10">
-                <TextBlock Classes="section" Text="FILE DETAILS"/>
-                <SelectableTextBlock x:Name="FileHeading" FontSize="18" FontWeight="SemiBold" TextWrapping="Wrap"/>
-                <TextBlock x:Name="ParentName" Classes="secondary" Margin="0,-5,0,0"/>
-                <WrapPanel>
-                  <Button Click="Locate" ToolTip.Tip="Open the containing folder" Padding="12,7" Margin="0,0,7,0">
-                    <StackPanel Orientation="Horizontal" Spacing="8">
-                      <PathIcon Data="{StaticResource Folder}"/><TextBlock Text="Show in folder"/>
-                    </StackPanel>
-                  </Button>
-                  <Button Click="CopyPath" ToolTip.Tip="Copy full path" AutomationProperties.Name="Copy full path" Padding="10,7">
-                    <PathIcon Data="{StaticResource Copy}"/>
-                  </Button>
-                </WrapPanel>
-                <StackPanel x:Name="Findings" Spacing="8" Margin="0,6,0,2"/>
-                <StackPanel x:Name="Tracks" Spacing="10"/>
-              </StackPanel>
-            </ScrollViewer>
-          </Border>
-        </Grid>
-      </Grid>
-      <Grid Grid.Row="2" Margin="22,12" ColumnDefinitions="*,Auto">
-        <TextBlock x:Name="Status" Classes="secondary" Text="Ready" VerticalAlignment="Center"/>
-        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="7" Margin="14,0,0,0"
-                    ToolTip.Tip="Only metadata is checked. Play a track to verify its language.">
-          <PathIcon Data="{StaticResource Shield}" Foreground="{DynamicResource Clear}" Height="15" Width="15"/>
-          <TextBlock Classes="secondary" Text="Read-only scan  ·  Stays on this device"/>
         </StackPanel>
+      </ScrollViewer>
+      <Border Grid.Row="1" x:Name="ProgressPanel" IsVisible="False">
+        <StackPanel Margin="24" MaxWidth="530" VerticalAlignment="Center" Spacing="12">
+          <TextBlock x:Name="Stage" Classes="h2" TextAlignment="Center"/>
+          <ProgressBar x:Name="Meter" Height="6" ShowProgressText="False"/>
+          <TextBlock x:Name="CurrentFile" Classes="secondary" TextAlignment="Center"/>
+          <TextBlock Classes="secondary" TextAlignment="Center" Text="Cancel to keep the files already checked."/>
+        </StackPanel>
+      </Border>
+      <Grid Grid.Row="1" x:Name="Report" IsVisible="False">
+        <Grid.RowDefinitions>
+          <RowDefinition Height="Auto"/>
+          <RowDefinition Height="Auto"/>
+          <RowDefinition Height="*" MinHeight="104"/>
+          <RowDefinition Height="Auto"/>
+          <RowDefinition Height="220" MinHeight="120"/>
+        </Grid.RowDefinitions>
+        <Border x:Name="FilterBar" Background="{DynamicResource Surface}" Padding="8,5">
+          <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="8">
+            <ListBox x:Name="Filters" SelectionChanged="ChangeFilter" AutomationProperties.Name="Finding category"
+                     VerticalAlignment="Center" ToolTip.Tip="A file can appear in more than one category."
+                     ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.VerticalScrollBarVisibility="Disabled">
+              <ListBox.ItemsPanel>
+                <ItemsPanelTemplate><WrapPanel Orientation="Horizontal"/></ItemsPanelTemplate>
+              </ListBox.ItemsPanel>
+              <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="local:Filter">
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <TextBlock Text="{Binding Name}" VerticalAlignment="Center"/>
+                    <TextBlock Text="{Binding Count}" Classes="secondary" VerticalAlignment="Center"/>
+                  </StackPanel>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+            <Grid x:Name="SearchTools" Grid.Column="1" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="6"
+                  HorizontalAlignment="Stretch">
+              <TextBox x:Name="SearchBox" PlaceholderForeground="{DynamicResource Muted}" PlaceholderText="Search results" TextChanged="SearchChanged"
+                       Padding="8,3" MinHeight="28" FontSize="13" VerticalContentAlignment="Center"
+                       AutomationProperties.Name="Search results" ToolTip.Tip="Search paths, findings or track details (Ctrl+F)">
+                <TextBox.InnerLeftContent>
+                  <PathIcon Width="14" Height="14" Margin="7,0,0,0" Foreground="{DynamicResource Muted}"
+                            Data="M10 1A9 9 0 1 0 15.6 17L22 23.4L23.4 22L17 15.6A9 9 0 0 0 10 1Z M10 3A7 7 0 1 1 10 17A7 7 0 1 1 10 3Z"/>
+                </TextBox.InnerLeftContent>
+                <TextBox.InnerRightContent>
+                  <TextBlock x:Name="SearchHint" Text="Ctrl F" Classes="secondary" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                </TextBox.InnerRightContent>
+              </TextBox>
+              <ComboBox Grid.Column="1" x:Name="StatusFilter" SelectedIndex="0" SelectionChanged="ChangeFilter"
+                        AutomationProperties.Name="Status" MinWidth="108" MinHeight="28" FontSize="13" Padding="8,3">
+                <ComboBoxItem Content="All statuses"/>
+                <ComboBoxItem Content="Issue"/>
+                <ComboBoxItem Content="Review"/>
+                <ComboBoxItem Content="Error"/>
+                <ComboBoxItem Content="Clear"/>
+              </ComboBox>
+              <Button Grid.Column="2" x:Name="DetailsButton" Classes="flat" Click="ToggleDetails"
+                      ToolTip.Tip="Toggle file details (D)" AutomationProperties.Name="Toggle file details">
+                <PathIcon Data="{StaticResource Pane}"/>
+              </Button>
+            </Grid>
+          </Grid>
+        </Border>
+        <Border Grid.Row="1" Background="{DynamicResource Inset}" BorderBrush="{DynamicResource Divider}" BorderThickness="0,1">
+          <local:ResultGrid Classes="header" Margin="12,0,14,0" TextElement.FontSize="12">
+            <TextBlock Text="#"/>
+            <Button x:Name="NameSort" Grid.Column="1" Classes="flat" Content="File name" Click="SortResults" ToolTip.Tip="Sort by file name"/>
+            <TextBlock Grid.Column="2" Text="Folder"/>
+            <Button x:Name="StatusSort" Grid.Column="3" Classes="flat" Content="Status" Click="SortResults" ToolTip.Tip="Sort by status"/>
+            <TextBlock Grid.Column="4" Text="Primary finding"/>
+            <TextBlock Grid.Column="5" Text="Main audio"/>
+            <TextBlock Grid.Column="6" Text="Subtitles"/>
+            <TextBlock Grid.Column="7" Text="Sub flags" ToolTip.Tip="Subtitle flags"/>
+          </local:ResultGrid>
+        </Border>
+        <ListBox Grid.Row="2" x:Name="ResultList" SelectionChanged="SelectResult" AutomationProperties.Name="Scanned media"
+                 ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="local:ResultRow">
+              <local:ResultGrid Margin="9,0,14,0" MinHeight="26">
+                <TextBlock Classes="tech secondary" Text="{Binding Number}" ToolTip.Tip="{Binding Number}"/>
+                <TextBlock Grid.Column="1" Classes="filename" Text="{Binding Name}" ToolTip.Tip="{Binding FullPath}"/>
+                <TextBlock Grid.Column="2" Classes="secondary" Text="{Binding Folder}" ToolTip.Tip="{Binding FullPath}"/>
+                <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="5">
+                  <PathIcon Width="14" Height="14" Data="{StaticResource IssueIcon}" IsVisible="{Binding IsIssue}" Foreground="{DynamicResource Issue}"/>
+                  <PathIcon Width="14" Height="14" Data="{StaticResource ReviewIcon}" IsVisible="{Binding IsReview}" Foreground="{DynamicResource Review}"/>
+                  <PathIcon Width="14" Height="14" Data="{StaticResource ErrorIcon}" IsVisible="{Binding IsError}" Foreground="{DynamicResource Error}"/>
+                  <PathIcon Width="14" Height="14" Data="{StaticResource Check}" IsVisible="{Binding IsClear}" Foreground="{DynamicResource Clear}"/>
+                  <TextBlock FontSize="12" FontWeight="SemiBold" Classes.issue="{Binding IsIssue}"
+                             Classes.review="{Binding IsReview}" Classes.clear="{Binding IsClear}" Classes.error="{Binding IsError}"
+                             Text="{Binding Status}"/>
+                </StackPanel>
+                <TextBlock Grid.Column="4" Text="{Binding Summary}" ToolTip.Tip="{Binding Summary}"/>
+                <TextBlock Grid.Column="5" Classes="tech" Text="{Binding MainAudio}" ToolTip.Tip="{Binding MainAudio}"/>
+                <TextBlock Grid.Column="6" Classes="tech" Text="{Binding Subtitles}" ToolTip.Tip="{Binding Subtitles}"/>
+                <TextBlock Grid.Column="7" Classes="tech secondary" Text="{Binding SubFlags}" ToolTip.Tip="{Binding SubFlags}"/>
+              </local:ResultGrid>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+        <StackPanel Grid.Row="2" x:Name="NoMatches" VerticalAlignment="Center" Spacing="10" IsVisible="False">
+          <TextBlock TextAlignment="Center" Text="No matching results"/>
+          <Button Content="Reset filters" Click="ResetFilters" HorizontalAlignment="Center"/>
+        </StackPanel>
+        <GridSplitter x:Name="Divider" Grid.Row="3" ResizeDirection="Rows" ResizeBehavior="PreviousAndNext"
+                      HorizontalAlignment="Stretch" Height="7" KeyboardIncrement="16" Focusable="True"
+                      Background="{DynamicResource Inset}" AutomationProperties.Name="Resize file details"/>
+        <Border Grid.Row="3" IsVisible="{Binding #Divider.IsVisible}" Width="38" Height="2" Background="{DynamicResource Muted}" IsHitTestVisible="False"/>
+        <Border x:Name="Details" Grid.Row="4" Background="{DynamicResource Surface}" Padding="12,4">
+          <Grid RowDefinitions="Auto,*">
+            <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="5" Margin="0,0,0,4">
+              <SelectableTextBlock x:Name="FileHeading" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+              <TextBlock Grid.Column="1" Classes="secondary" x:Name="ResultPosition" VerticalAlignment="Center"/>
+              <Button Grid.Column="2" x:Name="PreviousButton" Classes="flat" Click="NavigateResult" AutomationProperties.Name="Previous result" ToolTip.Tip="Previous result (Up)">
+                <PathIcon Data="M8 1L2 7L8 13L9.4 11.6L4.8 7L9.4 2.4Z" Width="8" Height="12"/>
+              </Button>
+              <Button Grid.Column="3" x:Name="NextButton" Classes="flat" Click="NavigateResult" AutomationProperties.Name="Next result" ToolTip.Tip="Next result (Down)">
+                <PathIcon Data="M2 1L8 7L2 13L0.6 11.6L5.2 7L0.6 2.4Z" Width="8" Height="12"/>
+              </Button>
+              <Button Grid.Column="4" Click="Locate" ToolTip.Tip="Open the containing folder">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <PathIcon Data="{StaticResource Folder}"/><TextBlock Text="Show in folder"/>
+                </StackPanel>
+              </Button>
+              <Button Grid.Column="5" Click="CopyPath" ToolTip.Tip="Copy full path" AutomationProperties.Name="Copy full path">
+                <PathIcon Data="{StaticResource Copy}"/>
+              </Button>
+            </Grid>
+            <ScrollViewer Grid.Row="1" x:Name="DetailsScroll" HorizontalScrollBarVisibility="Disabled">
+              <Grid ColumnDefinitions="44*,1,56*" ColumnSpacing="12" Margin="0,5,0,4">
+                <StackPanel Spacing="5">
+                  <TextBlock x:Name="FindingsTitle" Classes="section"/>
+                  <StackPanel x:Name="Findings"/>
+                </StackPanel>
+                <Border Grid.Column="1" Background="{DynamicResource Divider}"/>
+                <StackPanel Grid.Column="2" x:Name="Tracks"/>
+              </Grid>
+            </ScrollViewer>
+          </Grid>
+        </Border>
       </Grid>
+      <Border Grid.Row="2" Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Divider}" BorderThickness="0,1,0,0" Padding="10,0">
+        <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="10">
+          <Grid ColumnDefinitions="Auto,*">
+            <PathIcon x:Name="CompleteIcon" IsVisible="False" Data="{StaticResource Check}" Foreground="{DynamicResource Clear}" Margin="0,0,6,0"/>
+            <TextBlock Grid.Column="1" x:Name="Status" Classes="secondary" VerticalAlignment="Center" ToolTip.Tip="{Binding Text, RelativeSource={RelativeSource Self}}"/>
+          </Grid>
+          <TextBlock x:Name="KeyHint" IsVisible="False" Grid.Column="1" Classes="secondary" Text="↑ ↓  Select     D  Details" VerticalAlignment="Center"/>
+          <Button Grid.Column="2" Classes="flat" AutomationProperties.Name="Keyboard shortcuts" MinHeight="25" ToolTip.Tip="Keyboard shortcuts">
+            <Button.Flyout>
+              <Flyout Placement="Top">
+                <TextBlock Text="Ctrl+O     Add folders&#10;Ctrl+Enter     Start or cancel scan&#10;Ctrl+F     Search results&#10;Ctrl+E     Export visible results&#10;↑ / ↓     Select previous or next result&#10;D     Toggle file details&#10;↑ / ↓ on divider     Resize file details" LineHeight="22"/>
+              </Flyout>
+            </Button.Flyout>
+            <PathIcon Data="{StaticResource Keys}"/>
+          </Button>
+          <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="6"
+                      ToolTip.Tip="Only metadata is checked. Play a track to verify its language.">
+            <PathIcon Data="{StaticResource Shield}" Foreground="{DynamicResource Clear}"/>
+            <TextBlock Classes="secondary" Text="Read-only scan  ·  Stays on this device" VerticalAlignment="Center"/>
+          </StackPanel>
+        </Grid>
+      </Border>
     </Grid>
     <Border x:Name="LicenseTarget" HorizontalAlignment="Left" VerticalAlignment="Top"
             Width="8" Height="8" UseLayoutRounding="False" Background="Transparent"

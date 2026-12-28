@@ -22,9 +22,9 @@ internal static partial class Program
         var title = Bounds(window.AppName);
         var mode = Bounds(window.AppearanceButton);
         var palette = Bounds(window.PaletteButton);
-        Check(title.Right <= mode.Left && mode.Left - title.Right <= 18 && mode.Width >= 32 &&
+        Check(title.Right <= Bounds(window.AddButton).Left && Bounds(window.ScanButton).Right <= mode.Left && mode.Width >= 26 &&
               mode.Right <= palette.Left && palette.Left - mode.Right <= 4 &&
-              palette.Right < Bounds(window.AddButton).Left && Bounds(window.ScanButton).Right <= window.Bounds.Width &&
+              palette.Right <= window.Bounds.Width &&
               Math.Abs(mode.Center.Y - title.Center.Y) < 2, "Header alignment");
         Check(AutomationProperties.GetName(window.PaletteButton) == "Color themes" &&
               AutomationProperties.GetName(window.AppearanceButton)!.Contains("Switch to"), "Accessible names");
@@ -115,11 +115,11 @@ internal static partial class Program
 
     private static async Task TestResults(MainWindow window, string? target)
     {
-        Check(Ink(window.Sidebar.Background) == Color.Parse("#172F40") &&
+        Check(Ink(window.FilterBar.Background) == Color.Parse("#172F40") &&
               Ink(window.SearchBox.Background) == Color.Parse("#204259") &&
               Ink(window.StatusFilter.Background) == Ink(window.SearchBox.Background), "Results palette");
-        int headerHeight = (int)window.Sidebar.TranslatePoint(default, window)!.Value.Y;
-        Check(headerHeight is > 50 and < 100, "Only the header is in the capture");
+        int headerHeight = (int)window.FilterBar.TranslatePoint(default, window)!.Value.Y;
+        Check(headerHeight is > 30 and < 60, "Only the header is in the capture");
         CaptureTheme(window, target, "header", headerHeight);
         window.StatusFilter.IsDropDownOpen = true;
         await Task.Delay(220);
@@ -129,7 +129,7 @@ internal static partial class Program
         window.StatusFilter.IsDropDownOpen = false;
         window.Appearance.Select("day");
         await Task.Delay(140);
-        Check(Ink(window.Sidebar.Background) == Colors.White && Ink(window.SearchBox.Background) == Color.Parse("#F6DBE3"),
+        Check(Ink(window.FilterBar.Background) == Colors.White && Ink(window.SearchBox.Background) == Color.Parse("#F6DBE3"),
             "Switch custom colors on existing results");
     }
 }

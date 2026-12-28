@@ -31,14 +31,14 @@ public partial class MainWindow : Window
         InitializeComponent();
         updating = false;
         WireLicense();
-        AddWave(WaveLeft, false);
-        AddWave(WaveRight, true);
         if (Screens.Primary is { } screen)
         {
             Width = Math.Min(Width, screen.WorkingArea.Width / screen.Scaling - 28);
             Height = Math.Min(Height, screen.WorkingArea.Height / screen.Scaling - 60);
         }
-        SizeChanged += (_, _) => Sidebar.Width = Bounds.Width < 1040 ? 184 : 218;
+        SizeChanged += (_, _) => ArrangeToolbar();
+        Report.SizeChanged += (_, _) => LimitDetails();
+        ArrangeToolbar();
         DragDrop.AddDragOverHandler(this, (_, e) =>
         {
             if (!e.DataTransfer.Contains(DataFormat.File)) return;
@@ -54,9 +54,9 @@ public partial class MainWindow : Window
                 var paths = e.DataTransfer.TryGetFiles()?.OfType<IStorageFolder>()
                     .Select(f => f.TryGetLocalPath()).OfType<string>().ToArray() ?? [];
                 if (paths.Length > 0) AddFolders(paths);
-                else Status.Text = "Drop a folder, or select Add folders.";
+                else Notify("Drop a folder, or select Add folders.");
             }
-            catch (Exception) { Status.Text = "Could not open the dropped folder. Try Add folders."; }
+            catch (Exception) { Notify("Could not open the dropped folder. Try Add folders."); }
         });
         AddHandler(KeyDownEvent, Shortcut, RoutingStrategies.Tunnel);
         searchDelay.Tick += (_, _) => Refresh();
@@ -95,7 +95,7 @@ public partial class MainWindow : Window
             Appearance.IsDark ? "Dark mode · Switch to light" : "Light mode · Switch to dark";
         ToolTip.SetTip(AppearanceButton, label);
         AutomationProperties.SetName(AppearanceButton, label);
-        if (Appearance.Warning is { } warning) Status.Text = warning;
+        if (Appearance.Warning is { } warning) Notify(warning);
         Classes.Set("custom", !Appearance.HighContrast && Appearance.Library.Current != null);
         if (!OperatingSystem.IsWindows()) return;
         TransparencyLevelHint = !Appearance.UseMica ? [WindowTransparencyLevel.None] :
@@ -110,21 +110,20 @@ public partial class MainWindow : Window
         else ClearValue(BackgroundProperty);
     }
 
-    private static void AddWave(Canvas canvas, bool reverse)
-    {
-        int[] heights = [4, 8, 18, 11, 23, 38, 20, 8, 25, 48, 62, 37, 18, 31, 24, 11, 21, 46, 28, 14, 6];
-        for (int i = 0; i < heights.Length; ++i)
-        {
-            var bar = new Border { Width = 3.5, Height = heights[i], CornerRadius = new(2), Opacity = .16 + i * .026 };
-            bar.Bind(BackgroundProperty, bar.GetResourceObservable("Clear"));
-            Canvas.SetLeft(bar, (reverse ? heights.Length - 1 - i : i) * 7);
-            Canvas.SetTop(bar, (80 - heights[i]) / 2d);
-            canvas.Children.Add(bar);
-        }
-    }
-
     private void Shortcut(object? sender, KeyEventArgs e)
     {
+        if (Report.IsVisible && e.KeyModifiers == KeyModifiers.None && !StatusFilter.IsKeyboardFocusWithin)
+        {
+            if (e.Key == Key.D && !SearchBox.IsKeyboardFocusWithin && DetailsButton.IsEnabled)
+                ToggleDetails(null, e);
+            else if (e.Key is Key.Down or Key.Up && !Divider.IsKeyboardFocusWithin &&
+                     !Filters.IsKeyboardFocusWithin && !DetailsScroll.IsKeyboardFocusWithin &&
+                     (!SearchBox.IsKeyboardFocusWithin || e.Key == Key.Down))
+                MoveResult(e.Key == Key.Down ? 1 : -1);
+            else return;
+            e.Handled = true;
+            return;
+        }
         if (e.KeyModifiers != KeyModifiers.Control) return;
         switch (e.Key)
         {
@@ -145,10 +144,10 @@ public partial class MainWindow : Window
                 { Title = "Add library folders", AllowMultiple = true });
             if (picked.Count == 0) return;
             var paths = picked.Select(f => f.TryGetLocalPath()).OfType<string>().ToArray();
-            if (paths.Length == 0) Status.Text = "Select a folder with a local or mounted path.";
+            if (paths.Length == 0) Notify("Select a folder with a local or mounted path.");
             else AddFolders(paths);
         }
-        catch (Exception) { Status.Text = "Folder picker unavailable. Try dropping folders here."; }
+        catch (Exception) { Notify("Folder picker unavailable. Try dropping folders here."); }
     }
 
     internal void AddFolders(IEnumerable<string> paths)
@@ -188,7 +187,10 @@ public partial class MainWindow : Window
             FolderList.Children.Add(line);
         }
         bool any = folders.Count > 0;
-        Sidebar.IsVisible = any || Report.IsVisible;
+        FolderButton.IsVisible = any;
+        FolderLabel.Text = folders.Count == 1 ? new DirectoryInfo(folders[0]).Name : $"{folders.Count} folders";
+        AutomationProperties.SetName(FolderButton, $"Manage library folders · {FolderLabel.Text}");
+        if (!any) FolderButton.Flyout?.Hide();
         ScanButton.IsEnabled = any;
         AddButton.Classes.Set("accent", !any);
         ScanButton.Classes.Set("accent", any);
@@ -218,16 +220,17 @@ public partial class MainWindow : Window
         if (running != null || folders.Count == 0 || exporting) return;
         if (!File.Exists(probe))
         {
-            Status.Text = "FFprobe is missing. Restore the app folder beside the launcher.";
+            Notify("FFprobe is missing. Restore the app folder beside the launcher.");
             return;
         }
         using var cancel = new CancellationTokenSource();
         running = cancel;
         var roots = folders.ToArray();
-        FolderList.IsEnabled = AddButton.IsEnabled = false;
+        FolderButton.IsEnabled = ExportButton.IsEnabled = AddButton.IsEnabled = false;
         ScanLabel.Text = "Cancel scan";
         ScanIcon.Data = IconFor("Close");
-        Welcome.IsVisible = Report.IsVisible = FilterArea.IsVisible = false;
+        Welcome.IsVisible = Report.IsVisible = false;
+        KeyHint.IsVisible = CompleteIcon.IsVisible = false;
         ProgressPanel.IsVisible = true;
         Meter.IsIndeterminate = true;
         Stage.Text = "Looking for videos…";
@@ -278,9 +281,11 @@ public partial class MainWindow : Window
             running = null;
             comparing = false;
             Meter.IsIndeterminate = ProgressPanel.IsVisible = false;
-            Report.IsVisible = FilterArea.IsVisible = results.Length > 0;
+            Report.IsVisible = results.Length > 0;
             Welcome.IsVisible = !Report.IsVisible;
-            ScanButton.IsEnabled = FolderList.IsEnabled = AddButton.IsEnabled = true;
+            ScanButton.IsEnabled = FolderButton.IsEnabled = AddButton.IsEnabled = true;
+            ExportButton.IsEnabled = Report.IsVisible && visible.Length != 0;
+            KeyHint.IsVisible = Report.IsVisible;
             ScanLabel.Text = "Scan library";
             ScanIcon.Data = IconFor("Scan");
             if (closing) Close();
@@ -290,17 +295,17 @@ public partial class MainWindow : Window
     private void SetFilters()
     {
         updating = true;
-        Filter Make(string name, string icon, Func<ResultRow, bool> predicate) =>
-            new(name, IconFor(icon), predicate, results.Count(predicate));
+        Filter Make(string name, Func<ResultRow, bool> predicate) =>
+            new(name, predicate, results.Count(predicate));
         Filters.ItemsSource = new Filter[]
         {
-            Make("All files", "List", _ => true),
-            Make("Flagged", "Alert", r => !r.IsClear),
-            Make("English audio", "Audio", r => r.Has(Category.Audio)),
-            Make("Subtitles", "Subtitles", r => r.Has(Category.Subtitles)),
-            Make("Track labels", "Labels", r => r.Has(Category.Labels)),
-            Make("Read errors", "Close", r => r.IsError),
-            Make("Clear", "Check", r => r.IsClear)
+            Make("All files", _ => true),
+            Make("Flagged", r => !r.IsClear),
+            Make("English audio", r => r.Has(Category.Audio)),
+            Make("Subtitles", r => r.Has(Category.Subtitles)),
+            Make("Track labels", r => r.Has(Category.Labels)),
+            Make("Read errors", r => r.IsError),
+            Make("Clear", r => r.IsClear)
         };
         Filters.SelectedIndex = results.Any(r => !r.IsClear) ? 1 : 0;
         StatusFilter.SelectedIndex = 0;
@@ -339,17 +344,32 @@ public partial class MainWindow : Window
         string? status = (StatusFilter.SelectedItem as ComboBoxItem)?.Content as string;
         var previous = ResultList.SelectedItem as ResultRow;
         visible = results.Where(r => filter.Matches(r) && (index <= 0 || r.Status == status) && r.Matches(search)).ToArray();
+        if (sortColumn != null)
+        {
+            Func<ResultRow, string> key = sortColumn == NameSort ? r => r.Name : r => r.Status;
+            var comparer = StringComparer.CurrentCultureIgnoreCase;
+            visible = (descending ? visible.OrderByDescending(key, comparer) : visible.OrderBy(key, comparer)).ToArray();
+        }
+        for (int i = 0; i < visible.Length; i++) visible[i].Number = i + 1;
         ResultList.ItemsSource = visible;
         ResultList.SelectedItem = previous != null && visible.Contains(previous) ? previous : visible.FirstOrDefault();
         if (ResultList.SelectedItem != null) ResultList.ScrollIntoView(ResultList.SelectedItem);
         NoMatches.IsVisible = visible.Length == 0;
-        Details.IsVisible = !NoMatches.IsVisible;
+        DetailsButton.IsEnabled = !NoMatches.IsVisible;
+        UpdateDetails();
         ExportButton.IsEnabled = !NoMatches.IsVisible && !exporting;
         ShowTotals();
     }
 
+    private void Notify(string message)
+    {
+        CompleteIcon.IsVisible = false;
+        Status.Text = message;
+    }
+
     private void ShowTotals()
     {
+        CompleteIcon.IsVisible = !changed && !partial;
         var summary = partial ? "Partial scan" : "Scan complete";
         Status.Text = changed ? "Folders changed. Scan again to update these results." :
             $"{summary}   ·   {results.Length:N0} items   ·   {results.Count(r => !r.IsClear):N0} flagged   ·   {visible.Length:N0} shown";

@@ -126,6 +126,7 @@ internal sealed class Appearance : IDisposable
         Set(Detail("warningForeground"), "Review");
         Set(Detail("errorForeground"), "Error", "Issue");
         Set(Detail("successForeground"), "Clear");
+        Set(Detail("selectedBorder"), "DetailAccent");
         Set(accent, "SystemControlHighlightAccentBrush", "SystemControlForegroundAccentBrush",
             "SystemControlBackgroundAccentBrush");
         Set(focus, "SystemControlFocusVisualPrimaryBrush");

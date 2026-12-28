@@ -55,6 +55,8 @@
         <ResourceDictionary>
           <ResourceDictionary.ThemeDictionaries>
             <ResourceDictionary x:Key="Light">
+              <SolidColorBrush x:Key="DetailAccent" Color="{DynamicResource SystemAccentColorDark2}"/>
+              <SolidColorBrush x:Key="SelectedRow" Color="{DynamicResource SystemAccentColor}" Opacity="0.16"/>
               <SolidColorBrush x:Key="Workspace">#F3F5F7</SolidColorBrush>
               <SolidColorBrush x:Key="Surface">#FFFFFF</SolidColorBrush>
               <SolidColorBrush x:Key="Inset">#F4F6F8</SolidColorBrush>
@@ -66,6 +68,8 @@
               <SolidColorBrush x:Key="Clear">#047563</SolidColorBrush>
             </ResourceDictionary>
             <ResourceDictionary x:Key="Dark">
+              <SolidColorBrush x:Key="DetailAccent" Color="{DynamicResource SystemAccentColorLight2}"/>
+              <SolidColorBrush x:Key="SelectedRow" Color="{DynamicResource SystemAccentColor}" Opacity="0.24"/>
               <SolidColorBrush x:Key="Workspace">#191C21</SolidColorBrush>
               <SolidColorBrush x:Key="Surface">#23272D</SolidColorBrush>
               <SolidColorBrush x:Key="Inset">#2D323A</SolidColorBrush>
@@ -92,6 +96,9 @@
       <StreamGeometry x:Key="Copy">M3 2H16V4H5V16H3Z M8 7H21V22H8Z M10 9V20H19V9Z</StreamGeometry>
       <StreamGeometry x:Key="Close">M4 5.5L5.5 4L12 10.5L18.5 4L20 5.5L13.5 12L20 18.5L18.5 20L12 13.5L5.5 20L4 18.5L10.5 12Z</StreamGeometry>
       <StreamGeometry x:Key="List">M2 4H5V7H2Z M8 4H22V7H8Z M2 11H5V14H2Z M8 11H22V14H8Z M2 18H5V21H2Z M8 18H22V21H8Z</StreamGeometry>
+      <StreamGeometry x:Key="IssueIcon">M12 1L24 22H0Z M12 5L3.4 20H20.6Z M11 10H13V15H11Z M11 16.5H13V18.5H11Z</StreamGeometry>
+      <StreamGeometry x:Key="ReviewIcon">M12 1A11 11 0 1 1 12 23A11 11 0 1 1 12 1Z M12 3A9 9 0 1 0 12 21A9 9 0 1 0 12 3Z M8 9A4 4 0 1 1 14 12.5Q13 13 13 14.5H11Q11 12 13 10.8A2 2 0 1 0 10 9Z M11 16H13V18H11Z</StreamGeometry>
+      <StreamGeometry x:Key="ErrorIcon">M8 1H16L23 8V16L16 23H8L1 16V8Z M9 3L3 9V15L9 21H15L21 15V9L15 3Z M8 9.4L9.4 8L12 10.6L14.6 8L16 9.4L13.4 12L16 14.6L14.6 16L12 13.4L9.4 16L8 14.6L10.6 12Z</StreamGeometry>
       <StreamGeometry x:Key="Alert">M12 1A11 11 0 1 1 12 23A11 11 0 1 1 12 1Z M12 3A9 9 0 1 0 12 21A9 9 0 1 0 12 3Z M11 6H13V14H11Z M11 16H13V18H11Z</StreamGeometry>
       <StreamGeometry x:Key="Check">M1 12L3 10L9 16L21 4L23 6L9 20Z</StreamGeometry>
       <StreamGeometry x:Key="Shield">M12 1L22 5V11Q21 19 12 23Q3 19 2 11V5Z M12 3L4 6.5V11Q5 18 12 20.8Q19 18 20 11V6.5Z M6.5 12L8 10.5L11 13.5L16 8.5L17.5 10L11 16.5Z</StreamGeometry>

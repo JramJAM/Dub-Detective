@@ -78,6 +78,19 @@ public static partial class Analysis
 
     public static bool IsCommentary(Track track) => track.Commentary || CommentaryTitle().IsMatch(track.Title);
 
+    internal static bool IsSpecialAudio(Track track) =>
+        IsCommentary(track) || track.VisualImpaired || DescriptionTitle().IsMatch(track.Title);
+
+    internal static string DisplayLanguage(Track track)
+    {
+        var name = LanguageName(track.Language);
+        return HasLanguageConflict(name, Hint(track.Title)) ? name + "?" : name;
+    }
+
+    private static bool HasLanguageConflict(string name, string? hint) =>
+        hint != null && name != Unknown && hint != name &&
+        (name, hint) is not ("Chinese", "Mandarin" or "Cantonese") and not ("Mandarin" or "Cantonese", "Chinese");
+
     private static string? Hint(string title)
     {
         string? hint = null;
@@ -167,8 +180,7 @@ public static partial class Analysis
                 : $"Sidecar {Path.GetFileName(track.ExternalPath)}";
             string name = LanguageName(track.Language);
             string? hint = Hint(track.Title);
-            bool conflict = hint != null && name != Unknown && hint != name &&
-                (name, hint) is not ("Chinese", "Mandarin" or "Cantonese") and not ("Mandarin" or "Cantonese", "Chinese");
+            bool conflict = HasLanguageConflict(name, hint);
             if (name == Unknown)
             {
                 string evidence = string.IsNullOrWhiteSpace(track.Language) || track.Language.Equals("und", StringComparison.OrdinalIgnoreCase)
@@ -185,7 +197,7 @@ public static partial class Analysis
             if (track.Type == "audio")
             {
                 audio = true;
-                if (IsCommentary(track) || track.VisualImpaired || DescriptionTitle().IsMatch(track.Title))
+                if (IsSpecialAudio(track))
                 {
                     alternateEnglish |= name == English && !conflict;
                     if (track.Default)
