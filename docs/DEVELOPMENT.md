@@ -1,5 +1,31 @@
 # Development
 
+## GitHub Actions
+
+The Desktop workflow checks pull requests, main pushes, manual runs and a weekly schedule.
+Use **Actions → Desktop → Run workflow** for a development build. Windows and Ubuntu
+run locked restore with transitive NuGet auditing, compilation, synthetic headless and
+native tests, and portable package checks. Linux uses X11 under Xvfb. Test native
+Wayland separately. CodeQL scans C#, Python and Actions. Review findings under Security.
+Tuesday runs also report outdated NuGet packages and action pins in the Linux summary.
+Review changes to lock files, FFmpeg hashes and notices together. Dependabot alerts
+are enabled separately. No unattended dependency merges or independent update runners are configured.
+
+Each job requires the original repository ID and explicit public visibility before
+runner allocation. Missing visibility skips the job. Only standard hosted runners are used.
+Packages stay on the runner for ordinary builds. Summaries include SHA-256 values.
+There are no Actions artifact uploads or dependency caches.
+
+Only an explicitly requested release should push a new local publication date tag
+(`YYYYMMDD`) on a reviewed main revision. Finish manual, screenshot privacy and upgrade
+checks first. The workflow validates the tag, creates a draft, stages both checked
+packages, verifies draft downloads and publishes the pair. It then checks public
+downloads. GitHub uses dots for spaces in asset names. A failed public download
+check requires immediate review because publication has already occurred.
+Inspect interrupted drafts before retrying. Existing releases, moved tags and
+same-day replacements require separate review. This workflow never overwrites them.
+Run `python -I -B scripts/test_release.py` for offline gate tests.
+
 ## Toolchain
 
 Use Git, an x64 .NET 10 SDK and Python 3.12 or later with the standard library. Run from a clean clone on each target operating system. Windows and Linux share the application and tests. The build uses the host SDK and keeps intermediate output separate under `build/`. NuGet restores the Avalonia dependencies. The first run also downloads a pinned FFmpeg-Builds archive and the build downloads the GPL text. The helper checks SHA-256 before using either download. Tools are cached under `build/deps/`.

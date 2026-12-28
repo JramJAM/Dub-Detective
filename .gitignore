@@ -29,4 +29,10 @@
 !/assets/
 !/assets/Detective.svg
 !/assets/Detective.ico
+!/.github/
+!/.github/workflows/
+!/.github/workflows/*.yml
+!/.github/actions/
+!/.github/actions/desktop/
+!/.github/actions/desktop/action.yml
 !/assets/Detective.png

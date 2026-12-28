@@ -1,0 +1,146 @@
+name: Desktop
+on:
+  push:
+    branches: [main]
+    tags: ['[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]']
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 6 * * 2'
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+  AVALONIA_TELEMETRY_OPTOUT: '1'
+
+jobs:
+  check:
+    if: >-
+      github.repository_id == '1512930849' && github.event.repository.visibility == 'public' && toJSON(github.event.repository.private) == 'false'
+      && !(github.event_name == 'push' && github.ref_type == 'tag')
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2025]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/desktop
+      - name: Report available direct dependency updates
+        if: github.event_name == 'schedule' && runner.os == 'Linux'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          echo '### NuGet' >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          for project in src tests; do
+            dotnet package list --project "$project" --outdated --no-restore | tee -a "$GITHUB_STEP_SUMMARY"
+          done
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          echo '### GitHub Actions' >> "$GITHUB_STEP_SUMMARY"
+          grep -hE 'uses: [^ ]+@[a-f0-9]{40}' .github/{workflows/*.yml,actions/*/action.yml} |
+            awk '{print $3}' | sort -u | while IFS=@ read -r action pin; do
+              repo=$(cut -d/ -f1-2 <<< "$action")
+              version=$(gh api "repos/$repo/releases" --jq '[.[] | select(.tag_name | test("^v[0-9]+[.][0-9]+[.][0-9]+$")) | select(.prerelease == false)][0].tag_name')
+              current=$(gh api "repos/$repo/commits/$version" --jq .sha)
+              if [[ "$current" != "$pin" ]]; then
+                echo "- Review $repo at $version ($current)" >> "$GITHUB_STEP_SUMMARY"
+              fi
+            done
+          echo 'Check FFmpeg-Builds digests and notices together before updating.' >> "$GITHUB_STEP_SUMMARY"
+
+  security:
+    if: >-
+      github.repository_id == '1512930849' && github.event.repository.visibility == 'public' && toJSON(github.event.repository.private) == 'false'
+      && github.event.deleted != true
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      security-events: write
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [actions, csharp, python]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: none
+          dependency-caching: none
+      - uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4
+        with:
+          category: /language:${{ matrix.language }}
+
+  draft:
+    needs: security
+    if: >-
+      github.repository_id == '1512930849' && github.event.repository.visibility == 'public' && toJSON(github.event.repository.private) == 'false'
+      && github.event_name == 'push' && github.ref_type == 'tag'
+      && github.event.created == true && github.event.deleted == false && github.event.forced == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    outputs:
+      id: ${{ steps.stage.outputs.id }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: stage
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -I -B scripts/release.py draft
+
+  package:
+    needs: draft
+    if: >-
+      github.repository_id == '1512930849' && github.event.repository.visibility == 'public' && toJSON(github.event.repository.private) == 'false'
+      && needs.draft.outputs.id != ''
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 35
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2025]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/desktop
+      - name: Stage checked package
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DRAFT_ID: ${{ needs.draft.outputs.id }}
+        run: python -I -B scripts/release.py upload
+
+  publish:
+    needs: [draft, package]
+    if: >-
+      github.repository_id == '1512930849' && github.event.repository.visibility == 'public' && toJSON(github.event.repository.private) == 'false'
+      && needs.draft.outputs.id != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Verify downloads, publish the complete pair and check public downloads
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DRAFT_ID: ${{ needs.draft.outputs.id }}
+        run: python3 -I -B scripts/release.py publish
