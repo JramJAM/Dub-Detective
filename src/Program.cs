@@ -16,14 +16,17 @@ internal static class Program
     {
         var builder = DesktopBuilder();
         if (args is not ["--check-install"]) return builder.StartWithClassicDesktopLifetime(args);
+        var isolated = Directory.CreateTempSubdirectory("dub-install-");
         try
         {
             builder.SetupWithoutStarting();
-            var isolated = Path.Combine(Path.GetTempPath(), $"dub-install-{Guid.NewGuid():N}");
-            var window = new MainWindow(ProbePath, isolated);
+            var window = new MainWindow(ProbePath, isolated.FullName);
             using var license = typeof(App).Assembly.GetManifestResourceStream("DubDetective.License");
             bool loaded = window.Icon != null && !window.ScanButton.IsEnabled && license is { Length: > 0 }
-                && window.AppearanceIcon.Data != null && window.PaletteButton.Content != null;
+                && window.AppearanceIcon.Data != null && window.PaletteButton.Content != null
+                && window.Appearance.Warning == null && window.Appearance.Library.Themes.Count == 26
+                && window.Appearance.Library.CreatePreviews(false) is { Count: 13 } cards
+                && cards.All(card => !card.Current.Dark && card.Alternate?.Dark == true);
             window.Close();
             using var process = Process.Start(new ProcessStartInfo(ProbePath, "-version")
                 { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true });
@@ -33,5 +36,6 @@ internal static class Program
             return loaded && output.StartsWith("ffprobe version ") && process.ExitCode == 0 ? 0 : 1;
         }
         catch (Exception) { return 2; }
+        finally { isolated.Delete(true); }
     }
 }

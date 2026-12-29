@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Media;
 using Avalonia.Styling;
 
@@ -8,65 +9,96 @@ namespace DubDetective;
 internal sealed class Appearance : IDisposable
 {
     private readonly App app = (App)Application.Current!;
-    internal ThemeLibrary Library { get; }
+    internal PaletteLibrary Library { get; }
     public event Action? Changed;
     public bool HighContrast => app.Contrast;
     public bool IsDark => app.ActualThemeVariant == ThemeVariant.Dark;
-    public bool UseMica => !HighContrast && Library.Current == null;
+    public bool UseMica => !HighContrast && Library.Selected == null;
     public string? Warning => Library.Warning;
 
-    public Appearance(string directory)
+    private readonly Window main;
+    private readonly ThemeFade fade = new();
+    private bool changing;
+
+    public Appearance(Window main, string directory)
     {
-        Library = new ThemeLibrary(directory);
+        this.main = main;
+        Library = new PaletteLibrary(directory);
+        Library.AppearanceChanging += BeginChange;
+        Library.Changed += LibraryChanged;
         app.ActualThemeVariantChanged += VariantChanged;
         app.AppearanceChanged += ContrastChanged;
-        // A new profile already follows the app's desktop preference.
-        if (Library.HasSavedSelection) Apply();
+        if (Library.Selected != null || Library.Mode != AppAppearance.System) Apply();
     }
 
-    public void Toggle()
+    private void BeginChange()
     {
-        if (!HighContrast) Select(IsDark ? "light" : "dark");
+        changing = true;
+        if (!HighContrast) fade.Start(main);
     }
 
-    public Task ShowPickerAsync(Window owner) => new ThemePicker(this).ShowDialog(owner);
-
-    internal void Select(string id)
+    private void LibraryChanged()
     {
-        if (Library.Select(id)) Apply();
+        if (changing) Apply();
         else Changed?.Invoke();
     }
 
-    internal void Remove(string id)
+    public async Task ShowDialogAsync(Window owner, Window dialog)
     {
-        if (Library.Remove(id)) Apply();
-        else Changed?.Invoke();
+        var layer = OverlayLayer.GetOverlayLayer(owner);
+        var scrim = new Border { IsHitTestVisible = false };
+        void Dim()
+        {
+            scrim.Width = owner.Bounds.Width;
+            scrim.Height = owner.Bounds.Height;
+            var palette = HighContrast ? null : Library.Selected;
+            scrim.Background = palette == null ? null : new SolidColorBrush(palette["modalScrim"], palette.ScrimOpacity);
+        }
+        void Resize(object? sender, SizeChangedEventArgs e) => Dim();
+        Dim();
+        layer?.Children.Add(scrim);
+        owner.SizeChanged += Resize;
+        Changed += Dim;
+        try { await dialog.ShowDialog(owner); }
+        finally
+        {
+            Changed -= Dim;
+            owner.SizeChanged -= Resize;
+            layer?.Children.Remove(scrim);
+        }
     }
 
-    private void VariantChanged(object? sender, EventArgs e) => Changed?.Invoke();
+    private void VariantChanged(object? sender, EventArgs e)
+    {
+        if (!changing) Changed?.Invoke();
+    }
 
     private void ContrastChanged()
     {
-        if (Library.Selected != "system") Apply();
-        else Changed?.Invoke();
+        fade.Stop();
+        Apply();
     }
 
     private void Apply()
     {
-        var theme = Library.Current;
-        app.SetAppearance(Library.Selected switch
+        changing = true;
+        var theme = Library.Selected;
+        app.SetAppearance(theme != null ? theme.Dark ? ThemeVariant.Dark : ThemeVariant.Light : Library.Mode switch
         {
-            "system" => ThemeVariant.Default,
-            "light" => ThemeVariant.Light,
-            "dark" => ThemeVariant.Dark,
-            _ => theme!.Dark ? ThemeVariant.Dark : ThemeVariant.Light
+            AppAppearance.Light => ThemeVariant.Light,
+            AppAppearance.Dark => ThemeVariant.Dark,
+            _ => ThemeVariant.Default
         });
         app.SetPalette(HighContrast || theme == null ? null : BrushesFor(theme));
+        changing = false;
         Changed?.Invoke();
     }
 
     public void Dispose()
     {
+        fade.Stop();
+        Library.AppearanceChanging -= BeginChange;
+        Library.Changed -= LibraryChanged;
         app.ActualThemeVariantChanged -= VariantChanged;
         app.AppearanceChanged -= ContrastChanged;
         app.SetPalette(null);
@@ -90,7 +122,7 @@ internal sealed class Appearance : IDisposable
 
     // A Theme Builder export can assign the same swatch to the label and
     // background. Keep the imported mappings intact and adapt only rendering.
-    internal static Color Readable(JamTheme theme, string role, Color fill)
+    internal static Color Readable(AppPalette theme, string role, Color fill)
     {
         if (Contrast(theme[role], fill) >= 4.5) return theme[role];
         Color best = theme.Swatches.MaxBy(color => Contrast(color, fill));
@@ -98,7 +130,7 @@ internal sealed class Appearance : IDisposable
         return Contrast(Colors.Black, fill) >= 4.5 ? Colors.Black : Colors.White;
     }
 
-    private static ResourceDictionary BrushesFor(JamTheme t)
+    private static ResourceDictionary BrushesFor(AppPalette t)
     {
         var resources = new ResourceDictionary();
         void Set(Color color, params string[] keys)

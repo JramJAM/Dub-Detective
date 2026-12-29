@@ -213,15 +213,15 @@
             </ListBox>
             <Grid x:Name="SearchTools" Grid.Column="1" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="6"
                   HorizontalAlignment="Stretch">
-              <TextBox x:Name="SearchBox" PlaceholderForeground="{DynamicResource Muted}" PlaceholderText="Search results" TextChanged="SearchChanged"
+              <TextBox x:Name="SearchBox" PlaceholderForeground="{DynamicResource TextControlPlaceholderForeground}" PlaceholderText="Search results" TextChanged="SearchChanged"
                        Padding="8,3" MinHeight="28" FontSize="13" VerticalContentAlignment="Center"
                        AutomationProperties.Name="Search results" ToolTip.Tip="Search paths, findings or track details (Ctrl+F)">
                 <TextBox.InnerLeftContent>
-                  <PathIcon Width="14" Height="14" Margin="7,0,0,0" Foreground="{DynamicResource Muted}"
+                  <PathIcon Width="14" Height="14" Margin="7,0,0,0" Foreground="{DynamicResource TextControlPlaceholderForeground}"
                             Data="M10 1A9 9 0 1 0 15.6 17L22 23.4L23.4 22L17 15.6A9 9 0 0 0 10 1Z M10 3A7 7 0 1 1 10 17A7 7 0 1 1 10 3Z"/>
                 </TextBox.InnerLeftContent>
                 <TextBox.InnerRightContent>
-                  <TextBlock x:Name="SearchHint" Text="Ctrl F" Classes="secondary" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                  <TextBlock x:Name="SearchHint" Text="Ctrl F" Foreground="{DynamicResource TextControlPlaceholderForeground}" Classes="secondary" Margin="0,0,8,0" VerticalAlignment="Center"/>
                 </TextBox.InnerRightContent>
               </TextBox>
               <ComboBox Grid.Column="1" x:Name="StatusFilter" SelectedIndex="0" SelectionChanged="ChangeFilter"

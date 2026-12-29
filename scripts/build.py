@@ -18,6 +18,7 @@ WINDOWS = sys.platform == "win32"
 SYSTEM = "windows" if WINDOWS else "linux"
 EXT = ".exe" if WINDOWS else ""
 RID = "win-x64" if WINDOWS else "linux-x64"
+THEMES = "assets/JAM Themes.json"
 MANUAL = ("README.md", "LICENSE", "THIRD-PARTY-NOTICES.txt",
           "docs/screenshots/start.png", "docs/screenshots/results.png", "docs/screenshots/themes.png",
           "docs/screenshots/header.png")
@@ -100,7 +101,7 @@ def build(work, destination):
     stage = work / "source"
     stage.mkdir()
     for item in ["Directory.Build.props", "LICENSE", "src/packages.lock.json", "src/app.manifest",
-                 "src/DubDetective.csproj", "assets/Detective.png", "assets/Detective.ico"]:
+                 "src/DubDetective.csproj", "assets/Detective.png", "assets/Detective.ico", THEMES]:
         (stage / item).parent.mkdir(exist_ok=True)
         shutil.copyfile(ROOT / item, stage / item)
     for pattern in ("*.cs", "*.axaml"):
@@ -119,6 +120,8 @@ def build(work, destination):
     launcher = APP + EXT
     shutil.copyfile(publish / launcher, app / launcher)
     (app / launcher).chmod(0o755)
+    (support / THEMES).parent.mkdir()
+    shutil.copyfile(publish / "app" / THEMES, support / THEMES)
     extract_tools(support, False)
     shutil.copyfile(fetch(GPL, GPL_DIGEST), support / "FFprobe-GPL.txt")
     for item in MANUAL:
@@ -126,6 +129,8 @@ def build(work, destination):
         shutil.copyfile(ROOT / item, support / item)
 
     contents = {f.relative_to(app).as_posix(): digest(f) for f in app.rglob("*") if f.is_file()}
+    if contents.get("app/" + THEMES) != digest(ROOT / THEMES):
+        raise RuntimeError("Bundled JAM Themes library differs from the source asset")
     archive = work / package.name
     if WINDOWS:
         with zipfile.ZipFile(archive, "x", zipfile.ZIP_DEFLATED, compresslevel=4) as z:
@@ -160,7 +165,7 @@ def build(work, destination):
     verify(path)
     if digest(archive) != digest(package):
         raise RuntimeError("Archive verification failed")
-    print("Verified portable launcher, FFprobe, extracted package and manual.")
+    print("Verified portable launcher, FFprobe, JAM Themes, extracted package and manual.")
     print(package.name, digest(package))
 
 

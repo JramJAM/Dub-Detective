@@ -60,7 +60,25 @@ For manual images, add `--capture build/screens` to a test command with a fresh 
 
 ## Appearance
 
-The app starts in System Default and keeps only validated display data and a selection in `JAM Dub Detective/appearance.dat`. Windows uses Local Application Data and current-user DPAPI. Linux uses XDG_CONFIG_HOME or the user’s .config folder with owner-only file permissions. The file contains no media or source paths. Theme imports support JAM Theme Builder schema 2 with five swatches and 40 color roles. Built-in modes keep the live Fluent accent. A custom theme uses an opaque surface and a removable resource dictionary. Contrast themes take priority. Tests inject a temporary folder and simulate contrast and accent changes inside the app.
+The Windows and Linux builds use the same Avalonia picker. The bundled
+`app/assets/JAM Themes.json` matches Theme Builder revision `afa2c52`. Its
+SHA-256 is pinned in the theme tests. Update both together when changing the bundle.
+The portable check loads all 13 pairs from an isolated install.
+
+The first launch creates `JAM Dub Detective/palettes-v1/color-themes.json` under
+Local Application Data on Windows or XDG_CONFIG_HOME (otherwise ~/.config) on Linux.
+This versioned folder keeps legacy settings and imported collections intact outside
+the picker. Only an explicit light or dark mode carries forward. Subsequent starts
+use the new library, tracking previously offered IDs so removed entries stay removed.
+The adjacent `appearance.dat` remembers a mode or a custom ID. Windows protects this
+preference with current-user DPAPI. The theme collection is readable JSON.
+Linux creates private files. Never package a user profile.
+
+ThemeFile follows the Theme Builder reader and writer. Imports add validated records,
+skip existing IDs without regard to case, and preserve theme extensions. Export writes
+a whole collection, a single variant, or a reciprocal light/dark pair. The manager can
+also write two linked files. Keep unknown metadata and the writer attribution intact.
+Tests use synthetic themes, exercise legacy profiles and replay both separate files.
 
 ## Build
 

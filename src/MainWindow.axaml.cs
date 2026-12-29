@@ -21,16 +21,30 @@ public partial class MainWindow : Window
     private static Geometry IconFor(string key) => (Geometry)Desktop.FindResource(key)!;
 
     internal Appearance Appearance { get; }
-    public MainWindow() : this(Program.ProbePath, ThemeLibrary.DefaultDirectory) { }
+    public MainWindow() : this(Program.ProbePath, ThemeStorage.DefaultDirectory) { }
 
     internal MainWindow(string probePath, string profile)
     {
         probe = probePath;
-        Appearance = new Appearance(profile);
+        Appearance = new Appearance(this, profile);
         updating = true;
         InitializeComponent();
         updating = false;
         WireLicense();
+        AppearanceButton.AddHandler(PointerPressedEvent, (_, e) =>
+        {
+            if (e.GetCurrentPoint(AppearanceButton).Properties.PointerUpdateKind == PointerUpdateKind.RightButtonPressed)
+            {
+                e.Handled = true;
+                Appearance.Library.Switch(AppAppearance.System);
+            }
+        }, RoutingStrategies.Tunnel);
+        AppearanceButton.AddHandler(PointerReleasedEvent, (_, e) =>
+            resetAppearance = e.KeyModifiers.HasFlag(KeyModifiers.Shift), RoutingStrategies.Tunnel);
+        AppearanceButton.AddHandler(KeyDownEvent, (_, e) =>
+            resetAppearance = e.KeyModifiers.HasFlag(KeyModifiers.Shift), RoutingStrategies.Tunnel);
+        AppearanceButton.AddHandler(KeyUpEvent, (_, e) =>
+            resetAppearance = e.KeyModifiers.HasFlag(KeyModifiers.Shift), RoutingStrategies.Tunnel);
         if (Screens.Primary is { } screen)
         {
             Width = Math.Min(Width, screen.WorkingArea.Width / screen.Scaling - 28);
@@ -84,19 +98,32 @@ public partial class MainWindow : Window
         ApplyAppearance();
     }
 
-    private void AppearanceClick(object? sender, RoutedEventArgs e) => Appearance.Toggle();
-    private async void PaletteClick(object? sender, RoutedEventArgs e) => await Appearance.ShowPickerAsync(this);
+    private bool resetAppearance;
+    private void AppearanceClick(object? sender, RoutedEventArgs e)
+    {
+        Appearance.Library.ToggleAppearance(Appearance.IsDark, resetAppearance);
+        resetAppearance = false;
+    }
+
+    private async void PaletteClick(object? sender, RoutedEventArgs e)
+    {
+        await Appearance.ShowDialogAsync(this, new ThemePicker(Appearance));
+        if (IsVisible) PaletteButton.Focus();
+    }
 
     private void ApplyAppearance()
     {
         AppearanceIcon.Data = IconFor(Appearance.IsDark ? "MoonIcon" : "SunIcon");
-        AppearanceButton.IsEnabled = !Appearance.HighContrast;
-        string label = Appearance.HighContrast ? "High contrast is active" :
-            Appearance.IsDark ? "Dark mode · Switch to light" : "Light mode · Switch to dark";
-        ToolTip.SetTip(AppearanceButton, label);
+        string source = Appearance.HighContrast ? "High contrast" : Appearance.Library.Selected?.Name ??
+            (Appearance.Library.Mode == AppAppearance.System ? "System Default" : "Manual");
+        string label = $"App appearance: {(Appearance.IsDark ? "Dark" : "Light")} ({source})";
+        string help = Appearance.Library.ToggleHelp(Appearance.IsDark) +
+            (Appearance.HighContrast ? " High contrast takes priority." : "");
+        ToolTip.SetTip(AppearanceButton, $"{label}\n{help}");
         AutomationProperties.SetName(AppearanceButton, label);
+        AutomationProperties.SetHelpText(AppearanceButton, help);
         if (Appearance.Warning is { } warning) Notify(warning);
-        Classes.Set("custom", !Appearance.HighContrast && Appearance.Library.Current != null);
+        Classes.Set("custom", !Appearance.HighContrast && Appearance.Library.Selected != null);
         if (!OperatingSystem.IsWindows()) return;
         TransparencyLevelHint = !Appearance.UseMica ? [WindowTransparencyLevel.None] :
             [WindowTransparencyLevel.Mica, WindowTransparencyLevel.None];

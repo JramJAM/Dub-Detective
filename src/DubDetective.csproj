@@ -15,6 +15,9 @@
   </PropertyGroup>
   <ItemGroup>
     <AvaloniaResource Include="../assets/Detective.png" Link="Detective.png" />
+    <Content Include="../assets/JAM Themes.json" Link="app/assets/JAM Themes.json"
+             CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"
+             ExcludeFromSingleFile="true" />
     <PackageReference Include="Avalonia.Desktop" Version="12.2.2" />
     <PackageReference Include="Avalonia.Themes.Fluent" Version="12.2.2" />
     <PackageReference Include="Avalonia.Wayland" Version="12.2.2" />

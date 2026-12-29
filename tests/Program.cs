@@ -34,7 +34,7 @@ internal static partial class Program
                 string? target = args is [_, _, "--capture", var output, ..] ? output : null;
                 if (target != null) Directory.CreateDirectory(target);
                 ThemeLibraryTests.Run(scratch.FullName);
-                Console.WriteLine("PASS theme imports, local privacy, persistence and recovery");
+                Console.WriteLine("PASS canonical themes, upgrade, persistence, imports, exports, privacy and recovery");
                 AnalysisTests.Run();
                 Console.WriteLine("PASS language, audio, label and episode rules");
                 await ScannerTests.Run();
@@ -100,7 +100,7 @@ internal static partial class Program
         Check(window.Welcome.IsVisible && !window.ScanButton.IsEnabled, "Initial view");
         Capture("start");
         CheckHeader(window);
-        await TestPicker(window, profile, target);
+        await TestPicker(window, profile, target, native);
         if (!native)
         {
             await CheckFullscreenInput(window);
@@ -124,11 +124,11 @@ internal static partial class Program
         Check(window.FolderList.Children.Count == 1 && window.ScanButton.IsEnabled, "Folder selection");
         var scan = window.ScanAsync();
         Check(window.ProgressPanel.IsVisible && window.PaletteButton.IsEnabled, "Appearance available during scan");
-        window.Appearance.Select("day");
+        window.Appearance.Library.Select("day");
         window.UpdateLayout();
         Check(window.ActualThemeVariant == ThemeVariant.Light && window.ProgressPanel.IsVisible &&
             Ink(window.Meter.Foreground) == Ink(window.ScanButton.Presenter!.Background), "Scan appearance");
-        window.Appearance.Select("night");
+        window.Appearance.Library.Select("night");
         await scan;
         await Settle();
         Check(window.Report.IsVisible && window.ResultList.ItemCount == 8, $"Flagged items: {window.Status.Text}");
@@ -143,7 +143,7 @@ internal static partial class Program
         Check(window.FileHeading.Text == chosen.Name && window.Findings.Children.Count == 2, "Show findings");
         await TestResults(window, target);
         Check(ReferenceEquals(window.ResultList.SelectedItem, chosen), "Keep current selection across themes");
-        window.Appearance.Select("dark");
+        window.Appearance.Library.Switch(AppAppearance.Dark);
         await Settle();
         Capture("results");
         await CheckPowerView(window, chosen, native, target);
@@ -175,14 +175,14 @@ internal static partial class Program
         Check(window.ActualThemeVariant == ThemeVariant.Light && window.SearchBox.Bounds.Width > 70 &&
             window.DetailsScroll.Viewport.Width > 200 && window.ScanButton.Bounds.Width >= 96, "Compact layout");
         Check(initial.Count == Digests().Count && Digests().All(pair => initial[pair.Key] == pair.Value), "Media changed");
-        window.Appearance.Select("night");
+        window.Appearance.Library.Select("night");
         window.Close();
 
         var missing = new MainWindow(Path.Combine(root, "no-reader"), profile);
-        Check(missing.Appearance.Library.Selected == "night" && missing.Appearance.IsDark &&
+        Check(missing.Appearance.Library.Selected?.Id == "night" && missing.Appearance.IsDark &&
             !missing.Appearance.UseMica, "Restore custom theme on restart");
-        missing.Appearance.Remove("night");
-        Check(missing.Appearance.Library.Selected == "system" && Application.Current.RequestedThemeVariant == ThemeVariant.Default,
+        missing.Appearance.Library.Remove("night");
+        Check(missing.Appearance.Library.Selected == null && missing.Appearance.Library.Mode == AppAppearance.System && Application.Current.RequestedThemeVariant == ThemeVariant.Default,
             "Removing selected theme restores desktop");
         missing.AddFolders([root]);
         await missing.ScanAsync();

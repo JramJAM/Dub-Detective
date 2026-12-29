@@ -95,10 +95,10 @@ internal static partial class Program
             await Layout();
             Check(Math.Abs(window.Details.Bounds.Height - resized) < 2, "Restore resized details");
         }
-        window.Appearance.Select("system");
+        window.Appearance.Library.Switch(AppAppearance.System);
         Check(Application.Current!.RequestedThemeVariant == ThemeVariant.Default &&
               !window.Classes.Contains("custom"), "Results follow desktop appearance");
-        window.Appearance.Select("light");
+        window.Appearance.Library.Switch(AppAppearance.Light);
         await Layout();
         Check(window.ActualThemeVariant == ThemeVariant.Light && window.ResultList.SelectedItem == chosen,
               "Light appearance keeps current result");
@@ -109,7 +109,7 @@ internal static partial class Program
             using var stream = File.Open(Path.Combine(target, "results-light.png"), FileMode.CreateNew);
             bitmap.Save(stream, Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default);
         }
-        window.Appearance.Select("dark");
+        window.Appearance.Library.Switch(AppAppearance.Dark);
         Console.WriteLine("PASS Power User metadata, folder menu, sorting, navigation and appearance");
     }
 }
