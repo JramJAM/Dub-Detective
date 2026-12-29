@@ -83,6 +83,12 @@ internal static partial class Program
         var first = picker.Cards[1];
         var darkId = first.Preview!.Current.Id;
         var lightId = first.Preview.Alternate!.Id;
+        Color SampleAction()
+        {
+            var label = first.Sample.GetVisualDescendants().OfType<TextBlock>().Single(t => t.Text == "Scan library");
+            return Ink(((Border)label.Parent!).Background);
+        }
+        Check(SampleAction() == first.Preview.Current["primaryAction"], "Dark scan preview");
         if (native) Click(first.Toggle!);
         else
         {
@@ -90,6 +96,8 @@ internal static partial class Program
             picker.KeyPress(Key.Space, RawInputModifiers.None, PhysicalKey.Space, " ");
             picker.KeyRelease(Key.Space, RawInputModifiers.None, PhysicalKey.Space, " ");
         }
+        Check(SampleAction() == first.Preview.Current["primaryAction"] &&
+            SampleAction() != first.Preview.Alternate!["primaryAction"], "Scan preview follows the candidate");
         Check(first.Preview.Current.Id == lightId && style.Library.Selected == null && style.IsDark, "preview only");
         Click(first.Option);
         Check(!style.IsDark && first.Check.IsVisible && style.Library.Selected?.Id == lightId, "apply visible partner");
