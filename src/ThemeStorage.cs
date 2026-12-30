@@ -38,21 +38,18 @@ internal static class ThemeStorage
             (StatAt(currentDirectory, path, noFollow, type, out var status) == 0 && (status.Mode & 0xf000) == 0x8000);
     }
 
-    internal static AppAppearance LegacyMode(string path)
+    // Serialize check-and-replace across app windows without a lock file next to the portable app.
+    internal static void WithWriteLock(Action write)
     {
-        if (!Path.Exists(path)) return AppAppearance.System;
+        using var mutex = new Mutex(false, "JramJAM.DubDetective.ThemeWrite");
         try
         {
-            var old = Read(path, out _);
-            if (old.TryGetProperty("selected", out var selection))
-                return selection.GetString() switch
-                {
-                    "light" => AppAppearance.Light, "dark" => AppAppearance.Dark, _ => AppAppearance.System
-                };
+            if (!mutex.WaitOne(TimeSpan.FromSeconds(1)))
+                throw new IOException("Another window is saving themes. Reopen Color themes and try again.");
         }
-        catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException
-            or JsonException or InvalidOperationException or CryptographicException) { }
-        return AppAppearance.System;
+        catch (AbandonedMutexException) { /* We now own the mutex. Snapshot checks still apply. */ }
+        try { write(); }
+        finally { mutex.ReleaseMutex(); }
     }
 
     internal static JsonElement Read(string path, out byte[] original)

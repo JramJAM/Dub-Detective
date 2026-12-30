@@ -22,11 +22,14 @@ internal static class Program
             builder.SetupWithoutStarting();
             var window = new MainWindow(ProbePath, isolated.FullName);
             using var license = typeof(App).Assembly.GetManifestResourceStream("DubDetective.License");
+            var library = window.Appearance.Library;
+            var expected = File.Exists(PaletteLibrary.DefaultPath)
+                ? ThemeFile.Read(PaletteLibrary.DefaultPath, out _)["themes"]!.AsArray().Select(t => t!["id"]!.ToString())
+                : Enumerable.Empty<string>();
             bool loaded = window.Icon != null && !window.ScanButton.IsEnabled && license is { Length: > 0 }
                 && window.AppearanceIcon.Data != null && window.PaletteButton.Content != null
-                && window.Appearance.Warning == null && window.Appearance.Library.Themes.Count == 26
-                && window.Appearance.Library.CreatePreviews(false) is { Count: 13 } cards
-                && cards.All(card => !card.Current.Dark && card.Alternate?.Dark == true);
+                && window.Appearance.Warning == null && !File.Exists(library.PalettePath)
+                && library.Themes.Select(t => t.Id).SequenceEqual(expected);
             window.Close();
             using var process = Process.Start(new ProcessStartInfo(ProbePath, "-version")
                 { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true });

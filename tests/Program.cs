@@ -34,7 +34,7 @@ internal static partial class Program
                 string? target = args is [_, _, "--capture", var output, ..] ? output : null;
                 if (target != null) Directory.CreateDirectory(target);
                 ThemeLibraryTests.Run(scratch.FullName);
-                Console.WriteLine("PASS canonical themes, upgrade, persistence, imports, exports, privacy and recovery");
+                Console.WriteLine("PASS independent theme files, ownership, replacement, persistence, imports, exports, privacy and recovery");
                 AnalysisTests.Run();
                 Console.WriteLine("PASS language, audio, label and episode rules");
                 await ScannerTests.Run();
@@ -82,7 +82,9 @@ internal static partial class Program
         var initial = Digests();
         Application.Current!.RequestedThemeVariant = ThemeVariant.Dark;
         var profile = Path.Combine(Path.GetDirectoryName(root)!, "test-profile");
-        var window = new MainWindow(probe, profile) { ShowActivated = false, ShowInTaskbar = false,
+        var defaults = Path.Combine(Directory.CreateDirectory(Path.Combine(profile, "assets")).FullName, "JAM Themes.json");
+        File.Copy(PaletteLibrary.DefaultPath, defaults);
+        var window = new MainWindow(probe, profile, defaults) { ShowActivated = false, ShowInTaskbar = false,
             Width = 1280, Height = 800 };
         window.Show();
         await Settle();
@@ -100,7 +102,7 @@ internal static partial class Program
         Check(window.Welcome.IsVisible && !window.ScanButton.IsEnabled, "Initial view");
         Capture("start");
         CheckHeader(window);
-        await TestPicker(window, profile, target, native);
+        await TestPicker(window, profile, defaults, target, native);
         if (!native)
         {
             await CheckFullscreenInput(window);
@@ -178,7 +180,7 @@ internal static partial class Program
         window.Appearance.Library.Select("night");
         window.Close();
 
-        var missing = new MainWindow(Path.Combine(root, "no-reader"), profile);
+        var missing = new MainWindow(Path.Combine(root, "no-reader"), profile, defaults);
         Check(missing.Appearance.Library.Selected?.Id == "night" && missing.Appearance.IsDark &&
             !missing.Appearance.UseMica, "Restore custom theme on restart");
         missing.Appearance.Library.Remove("night");

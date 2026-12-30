@@ -44,18 +44,19 @@ internal static partial class Program
         bitmap.Save(stream, PngBitmapEncoderOptions.Default);
     }
 
-    private static async Task TestPicker(MainWindow window, string profile, string? target, bool native)
+    private static async Task TestPicker(MainWindow window, string profile, string defaults, string? target, bool native)
     {
         var app = (App)Application.Current!;
         var style = window.Appearance;
         Check(style.Library.Selected == null && style.Library.Mode == AppAppearance.System && style.IsDark, "Start on desktop appearance");
         Click(window.AppearanceButton);
-        Check(!style.IsDark && new PaletteLibrary(profile).Mode == AppAppearance.Light &&
+        Check(!style.IsDark && new PaletteLibrary(profile, defaults).Mode == AppAppearance.Light &&
             window.AppearanceIcon.Data == app.FindResource("SunIcon"), "Light mode and icon");
         Click(window.AppearanceButton);
-        Check(style.IsDark && new PaletteLibrary(profile).Mode == AppAppearance.Dark &&
+        Check(style.IsDark && new PaletteLibrary(profile, defaults).Mode == AppAppearance.Dark &&
             window.AppearanceIcon.Data == app.FindResource("MoonIcon"), "Dark mode and icon");
 
+        int installed = style.Library.Themes.Count;
         var path = Path.Combine(profile, "palette.json");
         var samples = new[]
         {
@@ -68,8 +69,8 @@ internal static partial class Program
         Click(window.PaletteButton);
         await Task.Delay(280);
         var picker = window.OwnedWindows.OfType<ThemePicker>().Single();
-        Check(picker.Cards.Count == 14 && picker.Cards[0].Preview == null &&
-            picker.Cards.Skip(1).All(c => c.Toggle != null && c.Preview!.Current.Dark), "13 dark preview cards");
+        Check(picker.Cards.Count == 1 + style.Library.CreatePreviews(true).Count && picker.Cards[0].Preview == null &&
+            picker.Cards.Skip(1).All(c => c.Toggle != null && c.Preview!.Current.Dark), "linked dark preview cards");
         if (!native)
         {
             double width = picker.Width;
@@ -102,7 +103,7 @@ internal static partial class Program
         Click(first.Option);
         Check(!style.IsDark && first.Check.IsVisible && style.Library.Selected?.Id == lightId, "apply visible partner");
         Click(first.Toggle!);
-        Check(!first.Check.IsVisible && !style.IsDark && new PaletteLibrary(profile).Selected?.Id == lightId,
+        Check(!first.Check.IsVisible && !style.IsDark && new PaletteLibrary(profile, defaults).Selected?.Id == lightId,
             "preview hides check without modifying saved choice");
         Click(first.Option);
         await Task.Delay(300);
@@ -128,6 +129,16 @@ internal static partial class Program
         }
 
         style.Library.Switch(AppAppearance.Dark);
+        var original = File.ReadAllBytes(defaults);
+        File.Delete(defaults);
+        Click(window.PaletteButton);
+        await Task.Delay(180);
+        var empty = window.OwnedWindows.OfType<ThemePicker>().Single();
+        Check(empty.Cards.Count == 1 && empty.Cards[0].Preview == null && !File.Exists(defaults) &&
+            !File.Exists(style.Library.PalettePath) && style.IsDark, "picker reopen reads missing files independently");
+        Click(empty.Done);
+        await Task.Delay(100);
+        File.WriteAllBytes(defaults, original);
         Click(window.PaletteButton);
         await Task.Delay(200);
         picker = window.OwnedWindows.OfType<ThemePicker>().Single();
@@ -144,16 +155,16 @@ internal static partial class Program
         Click(picker.Manage);
         await Task.Delay(160);
         var manager = picker.Manager!;
-        Check(manager.Rows.Children.Count == 26, "Manage individual variants");
+        Check(manager.Rows.Children.Count == installed, "Manage individual variants");
         await manager.Import(path);
-        Check(manager.Status.Text!.StartsWith("Added 4") && manager.Rows.Children.Count == 30, "Add themes");
+        Check(manager.Status.Text!.StartsWith("Added 4") && manager.Rows.Children.Count == installed + 4, "Add themes");
         Button Remove(string id) => manager.GetVisualDescendants().OfType<Button>().Single(b => Equals(b.Tag, id));
         Click(Remove("iris"));
         Click(manager.Cancel);
-        Check(style.Library.Themes.Count == 30, "Cancel removal");
+        Check(style.Library.Themes.Count == installed + 4, "Cancel removal");
         Click(Remove("iris"));
         Click(manager.Remove);
-        Check(style.Library.Themes.Count == 29, "Confirm removal");
+        Check(style.Library.Themes.Count == installed + 3, "Confirm removal");
         Click(manager.Dismiss);
         await Task.Delay(160);
         Check(picker.Cards[1].Preview!.Current.Id == preview, "preserve manual preview through edits");
@@ -167,13 +178,13 @@ internal static partial class Program
             Ink(picker.Done.Presenter!.Background) == Color.Parse("#67DBC9"), "Picker applies immediately");
         Click(picker.Cards[0].Option);
         Check(style.Library.Selected == null && app.RequestedThemeVariant == ThemeVariant.Default &&
-            style.UseMica && new PaletteLibrary(profile).Mode == AppAppearance.System, "Reset to desktop");
+            style.UseMica && new PaletteLibrary(profile, defaults).Mode == AppAppearance.System, "Reset to desktop");
         Click(Choice("night"));
         Click(picker.Done);
         await Task.Delay(100);
         Check(Ink(window.AddButton.Presenter!.Background) == Color.Parse("#67DBC9"), "Active window accent restored");
         Click(window.AppearanceButton);
-        Check(!style.IsDark && style.Library.Mode == AppAppearance.Light && style.Library.Themes.Count == 29, "Leave custom theme");
+        Check(!style.IsDark && style.Library.Mode == AppAppearance.Light && style.Library.Themes.Count == installed + 3, "Leave custom theme");
         foreach (var mode in Enum.GetValues<AppAppearance>())
         {
             style.Library.Switch(mode);

@@ -60,22 +60,23 @@ For manual images, add `--capture build/screens` to a test command with a fresh 
 
 ## Appearance
 
-The Windows and Linux builds use the same Avalonia picker. The bundled
-`app/assets/JAM Themes.json` matches Theme Builder revision `afa2c52`. Its
-SHA-256 is pinned in the theme tests. Update both together when changing the bundle.
-The portable check loads all 13 pairs from an isolated install.
+Windows and Linux share the Avalonia picker. On startup and each time the picker
+opens, read two independent collections. The editable portable file
+`app/assets/JAM Themes.json` supplies all defaults. Missing and empty files stay
+that way. Replacing this file replaces the entire default list. The build checks
+the shipped bytes against the source asset.
 
-The first launch creates `JAM Dub Detective/palettes-v1/color-themes.json` under
+The first successful import creates `JAM Dub Detective/User Themes.json` under
 Local Application Data on Windows or XDG_CONFIG_HOME (otherwise ~/.config) on Linux.
-This versioned folder keeps legacy settings and imported collections intact outside
-the picker. Only an explicit light or dark mode carries forward. Subsequent starts
-use the new library, tracking previously offered IDs so removed entries stay removed.
-The adjacent `appearance.dat` remembers a mode or a custom ID. Windows protects this
-preference with current-user DPAPI. The theme collection is readable JSON.
-Linux creates private files. Never package a user profile.
+Personal themes take precedence by case-insensitive ID. Removing a theme edits its
+own file and can reveal a previously hidden default. A damaged file stays untouched
+and does not disable the other collection. Old combined collections are ignored.
+The separate `palettes-v1/appearance.dat` preference stores only the mode or selected
+ID. Windows protects it with current-user DPAPI. Linux creates private user files.
+Never package a profile or edit an installed library in automated tests.
 
 ThemeFile follows the Theme Builder reader and writer. Imports add validated records,
-skip existing IDs without regard to case, and preserve theme extensions. Export writes
+skip unchanged defaults and existing personal IDs, and preserve theme extensions. Export writes
 a whole collection, a single variant, or a reciprocal light/dark pair. The manager can
 also write two linked files. Keep unknown metadata and the writer attribution intact.
 Tests use synthetic themes, exercise legacy profiles and replay both separate files.

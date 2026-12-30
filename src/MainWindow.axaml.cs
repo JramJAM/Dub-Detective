@@ -23,10 +23,10 @@ public partial class MainWindow : Window
     internal Appearance Appearance { get; }
     public MainWindow() : this(Program.ProbePath, ThemeStorage.DefaultDirectory) { }
 
-    internal MainWindow(string probePath, string profile)
+    internal MainWindow(string probePath, string profile, string? defaultPath = null)
     {
         probe = probePath;
-        Appearance = new Appearance(this, profile);
+        Appearance = new Appearance(this, profile, defaultPath);
         updating = true;
         InitializeComponent();
         updating = false;

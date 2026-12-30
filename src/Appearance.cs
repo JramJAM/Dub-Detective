@@ -20,10 +20,10 @@ internal sealed class Appearance : IDisposable
     private readonly ThemeFade fade = new();
     private bool changing;
 
-    public Appearance(Window main, string directory)
+    public Appearance(Window main, string directory, string? defaultPath)
     {
         this.main = main;
-        Library = new PaletteLibrary(directory);
+        Library = new PaletteLibrary(directory, defaultPath);
         Library.AppearanceChanging += BeginChange;
         Library.Changed += LibraryChanged;
         app.ActualThemeVariantChanged += VariantChanged;

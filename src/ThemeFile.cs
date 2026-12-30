@@ -242,12 +242,14 @@ internal static class ThemeFile
                 // Windows enforces the sharing flags. Unix permits renames of open files,
                 // so check the snapshot as close to the replacement as possible.
                 FileAccessPolicy.RejectLink(target);
-                if (!OperatingSystem.IsWindows() && (File.GetAttributes(target) & FileAttributes.ReadOnly) != 0)
-                    throw new UnauthorizedAccessException("This file is read-only. Save As a different file.");
+                if ((File.GetAttributes(target) & FileAttributes.ReadOnly) != 0)
+                    throw new UnauthorizedAccessException("This file is read-only.");
                 if (!ThemeStorage.IsRegularFile(target)) throw new IOException("Choose a regular file.");
                 using var existing = File.Open(target, FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete);
                 if (!expected.AsSpan().SequenceEqual(ReadBytes(existing)))
-                    throw new IOException("This file has changed on disk. Save As a different file to keep your edits.");
+                    throw new IOException("This file has changed on disk. Reopen Color themes before editing.");
+                if (!OperatingSystem.IsWindows())
+                    File.SetUnixFileMode(temp, File.GetUnixFileMode(target) & (UnixFileMode)0x1ff);
                 File.Replace(temp, target, null);
             }
             created = false;

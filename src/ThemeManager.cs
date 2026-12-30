@@ -50,7 +50,7 @@ internal sealed class ThemeManager : Window
                 new TextBlock { Text = "Your themes", FontSize = 22, FontWeight = FontWeight.SemiBold },
                 new TextBlock
                 {
-                    Text = "Add a JSON theme or collection. Dub Detective skips existing IDs and leaves the original file unchanged.",
+                    Text = "Add themes to User Themes.json. Removing a theme changes the file shown beside its name.",
                     TextWrapping = TextWrapping.Wrap
                 },
                 new WrapPanel { Children = { Add, export } }
@@ -65,7 +65,7 @@ internal sealed class ThemeManager : Window
         });
         var footer = new StackPanel { Margin = new Thickness(0, 10, 0, 0), Spacing = 8, Children = { confirm, Status, Dismiss } };
         var list = new ScrollViewer { Content = Rows, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled, Focusable = false };
-        AutomationProperties.SetName(list, "Imported themes");
+        AutomationProperties.SetName(list, "Color themes");
         AutomationProperties.SetLiveSetting(Status, AutomationLiveSetting.Polite);
         AutomationProperties.SetLiveSetting(prompt, AutomationLiveSetting.Assertive);
         DockPanel.SetDock(header, Dock.Top);
@@ -95,9 +95,10 @@ internal sealed class ThemeManager : Window
     private void Populate(string? message)
     {
         Rows.Children.Clear();
-        foreach (var theme in appearance.Library.Themes)
+        foreach (var theme in appearance.Library.Themes.OrderBy(t => t.Name, StringComparer.CurrentCultureIgnoreCase))
         {
             string name = theme.Name.ReplaceLineEndings(" ");
+            string owner = appearance.Library.OwnerName(theme.Id);
             string id = theme.Id.ReplaceLineEndings(" ");
             var title = new StackPanel
             {
@@ -105,12 +106,12 @@ internal sealed class ThemeManager : Window
                 Children =
                 {
                     new TextBlock { Text = name, FontWeight = FontWeight.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis },
-                    new TextBlock { Text = $"{theme.Mode} · {id}", FontSize = 12, Classes = { "secondary" } }
+                    new TextBlock { Text = $"{theme.Mode} · {owner} · {id}", FontSize = 12, Classes = { "secondary" } }
                 }
             };
-            ToolTip.SetTip(title, $"{name}, {theme.Mode}\n{id}");
+            ToolTip.SetTip(title, $"{name}, {theme.Mode}\n{owner}\n{id}");
             var request = new Button { Content = "Remove…", Tag = theme.Id, Padding = new Thickness(9, 6), TabIndex = 1 };
-            AutomationProperties.SetName(request, $"Remove {name}, {theme.Mode} ({id})");
+            AutomationProperties.SetName(request, $"Remove {name}, {theme.Mode} from {owner} ({id})");
             request.Click += (_, _) => Confirm(theme);
             var save = ExportButton(theme);
             var commands = new StackPanel
@@ -215,7 +216,7 @@ internal sealed class ThemeManager : Window
     private void Confirm(AppPalette theme)
     {
         pending = theme;
-        prompt.Text = $"Remove “{theme.Name}” ({theme.Mode}) from your color themes? The original file stays unchanged." +
+        prompt.Text = $"Remove “{theme.Name}” ({theme.Mode}) from {appearance.Library.OwnerName(theme.Id)}?" +
             (theme == appearance.Library.Selected ? " This will restore System Default." : "");
         ToolTip.SetTip(prompt, prompt.Text);
         confirm.IsVisible = true;
