@@ -21,17 +21,30 @@ JAM Dub Detective checks movies and TV episodes for missing English audio, incon
 
 ![The toolbar with the folder menu, Add folders, Export CSV, Scan library and the appearance controls](docs/screenshots/header.png)
 
-**System Default** follows your desktop’s light or dark appearance and system accent. The two icons at the right end of the toolbar let you override that choice. The **sun** shows light mode and the **moon** shows dark mode. Select the icon to switch to the opposite mode. Your choice carries over to the next launch and leaves your desktop settings alone.
+**System Default** follows your desktop appearance and accent color. High contrast takes priority. Click the toolbar sun or moon to switch between light and dark. If your theme has a linked partner, this switches to that partner. Otherwise it switches to standard light or dark mode. Right-click or Shift-click the same icon to restore **System Default**.
 
-Select the **palette** to open **Color themes**. Choose **System Default** to follow your desktop again. This is the only card until you import a theme. High contrast takes priority when your desktop reports it.
+Select the **palette** icon to open **Color themes**. Each card shows the audio icon, a miniature **Scan library** button and five color samples.
 
-1. Select **Add/remove themes**, then **Add themes…**.
-2. Choose a version 2 JSON theme or collection exported from JAM Theme Builder.
-3. Select **Back** and choose a preview. Colors change immediately, including during a scan. Select **Done** to return.
+1. Click the sun or moon **inside a card** to preview its other version. The rest of the app stays the same. A fixed Light or Dark label means that version has no linked partner.
+2. Select the card to apply the displayed version immediately, even during a scan. The footer shows your saved choice. The check mark appears when the card shows that version.
+3. Select **Done** or press **Escape** to close the picker. You can also choose **System Default** at the top to follow your desktop again.
 
-![Color themes with System Default and four imported examples, with Deep Ocean selected](docs/screenshots/themes.png)
+![Color themes showing Apple Dark selected, with separate preview switches on the Scan library cards](docs/screenshots/themes.png)
 
-To delete an imported copy, choose **Add/remove themes**, then **Remove** and **Confirm remove**. Your original JSON file stays intact. Removing the active theme restores System Default. Switching with the sun or moon keeps your imported themes available in the palette.
+With the keyboard, use **Tab** to reach a preview switch and **Space** to change its preview. With a card focused, the arrow keys, **Home** and **End** select and apply cards. **Enter** or **Space** applies the displayed version.
+
+### Manage your themes
+
+Choose **Add/remove themes** and then **Add themes…** to import a JSON theme or collection from JAM Theme Builder. Select **Close** to return to the picker. The alphabetical list combines two files, which the app reads at startup and each time you open the picker.
+
+- **Installed themes** live in `app/assets/JAM Themes.json` inside the portable folder. This download includes 13 light and dark pairs. Replacing this file replaces the defaults, including names and colors. It can bring back defaults you removed.
+- **Personal themes** go into `User Themes.json` on your first successful import. On Windows, open `%LOCALAPPDATA%\JAM Dub Detective` in File Explorer. On Linux, look in `~/.config/JAM Dub Detective` or the same app folder under `XDG_CONFIG_HOME` if configured. Personal themes remain available if the installed file is missing, empty or damaged.
+
+Themes can share a name. If two themes share an ID, the personal version takes priority, regardless of capitalization. The app skips existing personal IDs and unchanged defaults. You can import a modified default as a personal version.
+
+**Removing a theme edits the file named in the confirmation.** Choose **Remove…**, check the filename, then select **Remove** or **Cancel**. Each light or dark version has its own entry. Removing a personal version can reveal the installed version. Removing the active theme restores System Default.
+
+Use **Export collection…** to save the visible collection. The export icon beside a theme lets you save one version or export both linked versions together or separately. Choose new filenames or an empty folder. Importing both separate files restores the link.
 
 ### Review your results
 
@@ -102,7 +115,7 @@ Open the [latest JAM Dub Detective release](https://github.com/JramJAM/Dub-Detec
 - **Windows** — Choose the **Windows** `.zip` file. Right-click it, choose **Extract All**, open the **JAM Dub Detective** folder and double-click **JAM Dub Detective.exe**.
 - **Linux** — Choose the **Linux** `.tar.gz` file. Extract it with permissions preserved. Open the extracted folder and run **JAM Dub Detective**. From a terminal in that folder, run `./"JAM Dub Detective"`.
 
-Keep the launcher and the lowercase `app` folder together. To update, export any results you want to keep, close the app and extract the new download into a fresh folder. Your appearance settings are stored separately. Keep the old folder until you have checked that the new copy opens.
+Keep the launcher and the lowercase `app` folder together. To update, export any results you want to keep, close the app and extract the new download into a fresh folder. The new folder supplies its own defaults. Back up any edits to the old `app/assets/JAM Themes.json` before switching. Personal themes in `User Themes.json` carry over on the same account. Older combined theme libraries are left untouched and ignored. Import your original theme exports again if needed. Keep the old folder until you have checked that the new copy opens.
 
 The manual is also available in `app/README.md`. The app uses the [MIT License with Commons Clause v1.0](LICENSE). Third-party components retain [their own licenses](THIRD-PARTY-NOTICES.txt).
 
@@ -117,4 +130,6 @@ The manual is also available in `app/README.md`. The app uses the [MIT License w
 | FFprobe is missing | Extract the complete package again, keeping `app` beside the launcher. On Linux, check that the launcher and `app/ffprobe` are executable. |
 | A file could not be read | Select the error for details. Check permissions and try playing the file. Playlists and online streams are unsupported. |
 | Export fails | Choose a writable folder and a filename ending in `.csv`. Close the report in your spreadsheet before replacing it. |
-| A theme will not import | Use a JAM Theme Builder version 2 JSON file up to 2 MiB. The local library holds up to 256 themes within 2 MiB. Existing IDs are skipped. To replace a theme, remove the previous copy first. |
+| A theme will not import | Choose a valid JAM Theme Builder JSON file. Each file, including the resulting personal collection, must fit within 16 MiB. Back up a damaged file before repairing it. |
+| Themes are missing | Reopen **Color themes** after changing a file. To restore the shipped defaults, copy `app/assets/JAM Themes.json` from a fresh extraction after backing up any edits. The app does not recreate missing files automatically. If both files are missing, System Default and the toolbar light and dark modes still work. |
+| A removal fails | Check that you can write to the named file and its folder. If another window changed the file, close and reopen **Color themes** before trying again. |
